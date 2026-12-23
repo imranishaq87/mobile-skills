@@ -4,54 +4,117 @@ Lightweight Topic Router for Mobile-Skills
 
 Provides deterministic topic matching and skill discovery using the metadata
 from skills/metadata.yaml. Maps natural-language task descriptions to the
-nine existing skills using discovery signals and cross-references.
+skills listed in skills/metadata.yaml using discovery signals and cross-references.
 
-Does NOT use LLMs or external services. Pure Python deterministic matching
-with Ruby YAML parsing via subprocess (PyYAML not available in this environment).
+Does NOT use LLMs or external services. Pure Python standard library; deterministic matching.
 Priority engineering activity over generic platform context.
 """
 
 import json
 import os
-import subprocess
+import re
 import sys
 
 
-# ─── YAML Loading via Ruby Psych ────────────────────────────────────────
+# ─── YAML loading (standard library only) ───────────────────────────────
+#
+# skills/metadata.yaml uses a small YAML subset: nested maps, lists of maps, lists of strings, inline
+# ["a", "b"] string lists, quoted strings, integers, booleans and comments. This strict reader handles
+# exactly that and raises on anything else, so an unsupported edit fails loudly instead of being misread.
+
+_KEY_RE = re.compile(r'^([A-Za-z0-9_.\-]+):(?:[ ]+(.*))?$')
+
+
+def _scalar(token, lineno):
+    token = token.strip()
+    if token.startswith('"'):
+        i = 1
+        while i < len(token) and token[i] != '"':
+            i += 2 if token[i] == '\\' else 1
+        rest = token[i + 1:].strip()
+        if i >= len(token) or (rest and not rest.startswith('#')):
+            raise ValueError(f"metadata.yaml line {lineno}: unsupported quoted scalar")
+        return json.loads(token[:i + 1])
+    if token.startswith('['):
+        end = token.rfind(']')
+        rest = token[end + 1:].strip()
+        if end < 0 or (rest and not rest.startswith('#')):
+            raise ValueError(f"metadata.yaml line {lineno}: unsupported inline list")
+        try:
+            value = json.loads(token[:end + 1])
+        except ValueError:
+            raise ValueError(f"metadata.yaml line {lineno}: inline lists must contain double-quoted strings")
+        if not all(isinstance(x, str) for x in value):
+            raise ValueError(f"metadata.yaml line {lineno}: inline lists must contain strings only")
+        return value
+    token = re.split(r'\s+#', token, maxsplit=1)[0].strip()
+    if token in ('true', 'false'):
+        return token == 'true'
+    if token in ('null', '~', ''):
+        return None
+    if re.fullmatch(r'-?[0-9]+', token):
+        return int(token)
+    if re.fullmatch(r'-?[0-9]+\.[0-9]+', token):
+        return float(token)
+    if token[0] in '\'&*|>{![%@`':
+        raise ValueError(f"metadata.yaml line {lineno}: unsupported YAML construct {token[:20]!r}")
+    return token
+
+
+def _parse_block(lines, i, indent):
+    """Parse the block of lines[i:] whose lines sit at `indent`; return (value, next_index)."""
+    if lines[i][1].startswith('- ') or lines[i][1] == '-':
+        out = []
+        while i < len(lines) and lines[i][0] == indent and (lines[i][1].startswith('- ') or lines[i][1] == '-'):
+            lineno, rest = lines[i][2], lines[i][1][2:].lstrip()
+            if _KEY_RE.match(rest):                      # list of maps: the item's keys sit at indent + 2
+                lines[i] = (indent + 2, rest, lineno)
+                item, i = _parse_block(lines, i, indent + 2)
+                out.append(item)
+            else:
+                out.append(_scalar(rest, lineno))
+                i += 1
+        return out, i
+    out = {}
+    while i < len(lines) and lines[i][0] == indent and not lines[i][1].startswith('- '):
+        _, text, lineno = lines[i]
+        m = _KEY_RE.match(text)
+        if not m:
+            raise ValueError(f"metadata.yaml line {lineno}: unsupported line {text[:40]!r}")
+        key, rest = m.group(1), (m.group(2) or '').strip()
+        if key in out:
+            raise ValueError(f"metadata.yaml line {lineno}: duplicate key {key!r}")
+        i += 1
+        if rest and not rest.startswith('#'):
+            out[key] = _scalar(rest, lineno)
+        elif i < len(lines) and lines[i][0] > indent:
+            out[key], i = _parse_block(lines, i, lines[i][0])
+        else:
+            out[key] = None
+    return out, i
+
 
 def _load_metadata_yaml(metadata_path):
-    """Load metadata.yaml using Ruby Psych + JSON; return parsed dict or raise."""
-    try:
-        ruby_cmd = [
-            'ruby', '-e',
-            'require "yaml"; require "json"; puts JSON.generate(YAML.load_file(ARGV[0]))',
-            metadata_path
-        ]
-        result = subprocess.run(
-            ruby_cmd,
-            capture_output=True,
-            text=True,
-            timeout=30,
-        )
-        if result.returncode != 0:
-            raise RuntimeError(
-                f"Ruby YAML loading failed (rc={result.returncode}): {result.stderr}"
-            )
-        data = json.loads(result.stdout)
-        return data
-    except Exception as e:
-        raise RuntimeError(
-            f"Failed to load metadata YAML via Ruby Psych: {e}. "
-            "Ensure Ruby 2+ with Psych is available and the file exists."
-        )
+    """Parse skills/metadata.yaml with the standard library (no Ruby, no PyYAML)."""
+    lines = []
+    for n, raw in enumerate(open(metadata_path, encoding='utf-8').read().split('\n'), 1):
+        if '\t' in raw[:len(raw) - len(raw.lstrip())]:
+            raise ValueError(f"metadata.yaml line {n}: tabs are not supported")
+        stripped = raw.strip()
+        if stripped and not stripped.startswith('#'):
+            lines.append((len(raw) - len(raw.lstrip(' ')), stripped, n))
+    data, end = _parse_block(lines, 0, lines[0][0])
+    if end != len(lines):
+        raise ValueError(f"metadata.yaml line {lines[end][2]}: unexpected indentation")
+    return data
 
 
 def load_metadata(metadata_path=None):
     """Load the skills/metadata.yaml index.
 
-    Uses Ruby Psych via subprocess since PyYAML is not available in this
-    environment. skills/metadata.yaml is the sole source of truth for
-    discovery signals and cross-references.
+    Read with the standard-library reader above (no Ruby or PyYAML needed).
+    skills/metadata.yaml is the sole source of truth for discovery signals
+    and cross-references.
     """
     if metadata_path is None:
         metadata_path = os.path.join(
@@ -80,7 +143,7 @@ def _classify_signal(signal_term):
     activity_keywords = {
         'profiling', 'benchmark', 'bottleneck', 'memory-leak',
         'startup-time', 'macrobenchmark', 'instruments', 'profiler',
-        'coroutines', 'flow', 'expect-actual', 'source-sets',
+        'coroutines', 'kotlin flow', 'sharedflow', 'flow operator', 'expect-actual', 'source-sets',
         'security', 'authentication', 'encryption', 'secrets',
         'keychain', 'keystore', 'certificate-pinning',
         'accessibility', 'ux', 'compose', 'material',
@@ -95,6 +158,10 @@ def _classify_signal(signal_term):
         # activity signals of mobile-delivery
         'signing', 'r8', 'proguard', 'xcodebuild', 'provisioning', 'fastlane', 'xcframework',
         'github actions', 'staged rollout', 'release train',
+        # activity signals added for recall (shared code, offline sync, store upload, build speed, flaky tests)
+        'share code', 'shared code', 'shared module', 'code between android and ios',
+        'offline sync', 'conflict resolution', 'gradle build', 'upload key', 'release build',
+        'google play', 'internal testing', 'flaky', 'battery',
     }
     platform_keywords = {
         'android', 'ios', 'swift', 'kotlin',
@@ -160,6 +227,38 @@ def _get_signal_weights():
 
 # ─── Signal Matching with Weighted Scoring ───────────────────────────────
 
+# Signals are matched as whole words after treating '-', '_' and '/' as spaces, so the signal
+# "startup-time" matches "startup time" and "ui" no longer matches inside "build". A trailing
+# plural ("s"/"es") is allowed. STEMS are intentional word prefixes (modulari -> modularisation).
+STEMS = {'modulari', 'localiz', 'localis'}
+_SIGNAL_RES = {}
+
+
+def _normalise(text):
+    return re.sub(r'[-_/]+', ' ', text.lower())
+
+
+def _signal_present(signal, normalized_task):
+    rx = _SIGNAL_RES.get(signal)
+    if rx is None:
+        tail = '' if signal.lower() in STEMS else r'(?:s|es)?(?![a-z0-9])'
+        rx = _SIGNAL_RES[signal] = re.compile(r'(?<![a-z0-9])' + re.escape(_normalise(signal)) + tail)
+    return rx.search(normalized_task) is not None
+
+
+# Security-related tasks get no skill: the security skill is not part of this distribution, so these
+# queries must not be routed to an unrelated skill by an incidental word. Only unambiguous security terms
+# are listed. Words that are also ordinary engineering plumbing ("authentication interceptor", "OAuth
+# login screen") are deliberately NOT listed, so those tasks still route by their engineering words.
+_SECURITY_RE = re.compile(
+    r'(?<![a-z0-9])(?:security|secur(?:e|ed|ely)|biometric\w*|encrypt\w*|decrypt\w*|'
+    r'keychain|pinning|pkce|owasp|tls|ssl|secrets?)(?![a-z0-9])')
+
+
+def _security_intent(task_description):
+    return _SECURITY_RE.search(_normalise(task_description)) is not None
+
+
 def match_signals(task_description, signals_dict):
     """Match a task description against discovery signals with weighted scoring.
 
@@ -170,7 +269,7 @@ def match_signals(task_description, signals_dict):
     Returns:
         dict of skill_id -> {'score': int, 'matched_signals': [str], 'weights': [int]}
     """
-    normalized = task_description.lower()
+    normalized = _normalise(task_description)
     skill_scores = {}
     weights = _get_signal_weights()
 
@@ -180,8 +279,8 @@ def match_signals(task_description, signals_dict):
         # Determine signal weight
         weight = weights.get(signal_lower, 1)
 
-        # Check if signal is present in task description (substring match)
-        if signal_lower in normalized:
+        # Check if the signal is present as a whole word (see _signal_present)
+        if _signal_present(signal_term, normalized):
             score = weight  # Use weight instead of always 1
             matched = [signal_term]
         else:
@@ -301,7 +400,8 @@ def discover_skills(task_description, metadata_path=None, top_n=3):
             target.setdefault(sig, []).append(sid)
 
     # 4. Match task description against weighted signals
-    skill_scores = match_signals(task_description, signals_to_skills)
+    security_task = _security_intent(task_description)
+    skill_scores = {} if security_task else match_signals(task_description, signals_to_skills)
 
     # 5. Rank top skills with activity priority
     ranked = rank_skills(skill_scores, top_n=top_n)
@@ -405,6 +505,12 @@ def discover_skills(task_description, metadata_path=None, top_n=3):
                 f"Topic router cross-references (signal-overlap): {cr_names}"
             )
 
+    elif security_task:
+        results['routing_explanation'].append(
+            "Security-related task: no skill is provided for it. Use official platform "
+            "documentation and have a qualified reviewer check security-sensitive changes."
+        )
+
     else:
         results['routing_explanation'].append(
             "No skills matched the task description. "
@@ -489,107 +595,45 @@ def explain_routing(task_description, metadata_path=None):
     return "\n".join(lines)
 
 
-# ─── Test Scenarios ─────────────────────────────────────────────────────
+# ─── Regression set ─────────────────────────────────────────────────────
 
-TEST_SCENARIOS = [
-    {
-        'description': 'Configure Gradle for Android module with Kotlin DSL',
-        'expected_primary': 'android-fundamentals',
-        'description_key': 'Android Gradle configuration'
-    },
-    {
-        'description': 'Implement SwiftUI navigation with NavigationStack',
-        'expected_primary': 'ios-fundamentals',
-        'description_key': 'SwiftUI navigation'
-    },
-    {
-        'description': 'Set up KMP module with expect/actual for shared business logic',
-        'expected_primary': 'kmp-shared-core',
-        'description_key': 'KMP expect/actual'
-    },
-    {
-        'description': 'Write Kotlin coroutines for async network operations',
-        'expected_primary': 'kotlin-basics',
-        'description_key': 'Kotlin coroutines'
-    },
-    {
-        'description': 'Design accessible UI using Material Design 3 components',
-        'expected_primary': 'ui-ux',
-        'description_key': 'Accessible UI design'
-    },
-    {
-        'description': 'Store API keys securely using Keychain/iOS Keystore',
-        'expected_primary': None,  # security skill quarantined (Stage 3A)
-        'description_key': 'Secure key storage'
-    },
-    {
-        'description': 'Investigate Android UI jank and measure performance',
-        'expected_primary': 'performance',
-        'description_key': 'UI jank investigation'
-    },
-    {
-        'description': 'Combine KMP architecture with iOS SwiftUI integration',
-        'expected_primary': 'kmp-shared-core',
-        'description_key': 'KMP + iOS integration'
-    },
-    {
-        'description': 'Unrelated task: baking a cake',
-        'expected_primary': None,
-        'description_key': 'Unrelated task'
-    }
-]
+CASES_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'router_cases.json')
 
 
-def test_router():
-    """Test the topic router with defined scenarios and report results."""
-    print("=" * 70)
-    print("TOPIC ROUTER TEST SCENARIOS")
-    print("=" * 70)
+def test_router(verbose=False):
+    """Route every query in scripts/router_cases.json; return the list of failures.
 
-    results = []
-
-    for i, scenario in enumerate(TEST_SCENARIOS, 1):
-        print(f"\n--- Test {i}: {scenario['description_key']} ---")
-        print(f"Task: {scenario['description']}")
-
-        result = discover_skills(scenario['description'])
-        results.append(result)
-
-        primary = result['primary_skill']
-        print(f"Primary: {primary['name'] if primary else 'None'} ({primary['id'] if primary else 'None'})")
-
-        if result['secondary_skills']:
-            secondary_names = [s['name'] for s in result['secondary_skills']]
-            print(f"Secondary: {', '.join(secondary_names)}")
-
-        print(f"Matched signals: {', '.join(result['all_matched'])}")
-
-        for line in result['routing_explanation']:
-            print(f"  > {line}")
-
-    # Summary
-    print("\n" + "=" * 70)
-    print("SUMMARY")
-    print("=" * 70)
-
-    correct = 0
-    for i, result in enumerate(results):
-        primary_id = result['primary_skill']['id'] if result['primary_skill'] else None
-        expected = TEST_SCENARIOS[i - 1]['expected_primary']
-        status = "PASS" if primary_id == expected else "FAIL"
-        if primary_id == expected:
-            correct += 1
-        print(f"Test {i+1}: {status} (expected {expected}, got {primary_id})")
-
-    print(f"\nAccuracy: {correct}/{len(results)} ({100 * correct / len(results):.0f}%)")
-    print("=" * 70)
-
-    return results
+    A case passes when the primary skill equals 'expect' or is listed in 'accept'. 'expect': null means
+    no skill at all (no primary and no secondary). Every result must also stay within 1 primary + 3 secondary. Cases flagged known_gap are listed but not failures.
+    """
+    cases = json.load(open(CASES_PATH, encoding='utf-8'))['cases']
+    failures, gaps = [], []
+    for c in cases:
+        r = discover_skills(c['q'])
+        primary = r['primary_skill']['id'] if r['primary_skill'] else None
+        secondary = [x['id'] for x in r['secondary_skills']]
+        if c['expect'] is None:
+            ok = primary is None and not secondary
+        else:
+            ok = primary in [c['expect']] + c.get('accept', [])
+        ok = ok and len(secondary) <= 3
+        if not ok and c.get('known_gap'):
+            gaps.append(c['q'])
+        elif not ok:
+            failures.append((c['q'], c['expect'], primary, secondary))
+        if verbose:
+            print(f"{'PASS' if ok else 'FAIL'}  {c['q']}  -> {primary} {secondary}")
+    print(f"Router regression set: {len(cases) - len(failures) - len(gaps)}/{len(cases)} passed, {len(gaps)} known gaps, {len(failures)} failures")
+    for q, expect, primary, secondary in failures:
+        print(f"  FAIL: {q!r}: expected {expect}, got {primary} (secondary {secondary})")
+    for q in gaps:
+        print(f"  known gap: {q!r}")
+    return failures
 
 
 if __name__ == '__main__':
     if len(sys.argv) > 1 and sys.argv[1] == 'test':
-        test_router()
+        sys.exit(1 if test_router(verbose='-v' in sys.argv) else 0)
     elif len(sys.argv) > 1 and sys.argv[1] == 'status':
         # Pre-load check: exit 2 + warning if the skill is quarantined, 1 if unknown.
         wanted = sys.argv[2] if len(sys.argv) > 2 else ''

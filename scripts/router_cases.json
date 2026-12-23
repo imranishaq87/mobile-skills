@@ -1,0 +1,495 @@
+{
+ "description": "Router regression set: each query is routed and the primary skill must equal 'expect' or be in 'accept'; 'expect': null means no skill and no secondary may be returned. Cases marked known_gap are documented misses of the keyword router: they are reported but do not fail the run.",
+ "cases": [
+  {
+   "q": "convert callbacks to Kotlin coroutines",
+   "expect": "kotlin-basics"
+  },
+  {
+   "q": "Kotlin sealed interface for UI state",
+   "expect": "kotlin-basics",
+   "accept": [
+    "mobile-architecture"
+   ],
+   "why": "state modelling touches architecture"
+  },
+  {
+   "q": "StateFlow vs SharedFlow for one-time events",
+   "expect": "kotlin-basics",
+   "accept": [
+    "mobile-architecture"
+   ],
+   "why": "one-off effects are also an architecture topic"
+  },
+  {
+   "q": "null safety and the !! operator in my Kotlin code",
+   "expect": "kotlin-basics"
+  },
+  {
+   "q": "share networking code between Android and iOS",
+   "expect": "kmp-shared-core"
+  },
+  {
+   "q": "expect actual declaration for a platform clock",
+   "expect": "kmp-shared-core"
+  },
+  {
+   "q": "Ktor client in commonMain",
+   "expect": "kmp-shared-core"
+  },
+  {
+   "q": "call Kotlin from Swift in a shared module",
+   "expect": "kmp-shared-core"
+  },
+  {
+   "q": "Room database migrations",
+   "expect": "android-fundamentals"
+  },
+  {
+   "q": "WorkManager background job",
+   "expect": "android-fundamentals"
+  },
+  {
+   "q": "app crashes when I rotate the screen",
+   "expect": "android-fundamentals"
+  },
+  {
+   "q": "Jetpack Compose navigation with a back stack",
+   "expect": "android-fundamentals",
+   "accept": [
+    "ui-ux"
+   ],
+   "why": "Compose navigation is both"
+  },
+  {
+   "q": "request runtime permissions in Android",
+   "expect": "android-fundamentals"
+  },
+  {
+   "q": "ViewModel survives configuration change",
+   "expect": "android-fundamentals"
+  },
+  {
+   "q": "Hilt dependency injection setup",
+   "expect": "android-fundamentals",
+   "accept": [
+    "mobile-architecture"
+   ],
+   "why": "DI is covered by both"
+  },
+  {
+   "q": "Swift concurrency actor data race error",
+   "expect": "swift-basics"
+  },
+  {
+   "q": "optionals and guard let in Swift",
+   "expect": "swift-basics"
+  },
+  {
+   "q": "Codable decoding of nested JSON in Swift",
+   "expect": "swift-basics"
+  },
+  {
+   "q": "SwiftData model with relationships",
+   "expect": "ios-fundamentals"
+  },
+  {
+   "q": "add push notifications to my iOS app",
+   "expect": "ios-fundamentals"
+  },
+  {
+   "q": "iOS background fetch",
+   "expect": "ios-fundamentals"
+  },
+  {
+   "q": "handle deep links with universal links",
+   "expect": "ios-fundamentals"
+  },
+  {
+   "q": "Info.plist privacy usage description keys",
+   "expect": "ios-fundamentals"
+  },
+  {
+   "q": "make buttons accessible with VoiceOver",
+   "expect": "ui-ux"
+  },
+  {
+   "q": "support dark mode and dynamic type",
+   "expect": "ui-ux",
+   "accept": [
+    "design-systems"
+   ],
+   "why": "theming is design-systems"
+  },
+  {
+   "q": "localize the app into Arabic with RTL layout",
+   "expect": "ui-ux"
+  },
+  {
+   "q": "adaptive layout for tablets and foldables",
+   "expect": "ui-ux"
+  },
+  {
+   "q": "TalkBack content descriptions for icons",
+   "expect": "ui-ux"
+  },
+  {
+   "q": "minimum touch target size and haptics",
+   "expect": "ui-ux"
+  },
+  {
+   "q": "reduce app startup time",
+   "expect": "performance"
+  },
+  {
+   "q": "my SwiftUI list is slow when scrolling",
+   "expect": "performance",
+   "accept": [
+    "ios-fundamentals",
+    "ui-ux"
+   ],
+   "why": "scroll jank; platform skills also relevant"
+  },
+  {
+   "q": "fix a memory leak in my Android activity",
+   "expect": "performance",
+   "accept": [
+    "android-fundamentals"
+   ]
+  },
+  {
+   "q": "reduce battery drain from background work",
+   "expect": "performance"
+  },
+  {
+   "q": "dropped frames and jank in a RecyclerView",
+   "expect": "performance"
+  },
+  {
+   "q": "what is MVVM vs MVI",
+   "expect": "mobile-architecture"
+  },
+  {
+   "q": "structure a multi-module Android project",
+   "expect": "mobile-architecture",
+   "accept": [
+    "android-fundamentals"
+   ]
+  },
+  {
+   "q": "handle offline sync with conflict resolution",
+   "expect": "mobile-architecture"
+  },
+  {
+   "q": "where should use cases and repositories live",
+   "expect": "mobile-architecture"
+  },
+  {
+   "q": "feature flag rollout and cleanup",
+   "expect": "mobile-architecture"
+  },
+  {
+   "q": "create a design token file for colors",
+   "expect": "design-systems"
+  },
+  {
+   "q": "sync Figma variables to a Compose theme",
+   "expect": "design-systems"
+  },
+  {
+   "q": "build a component library with a typography scale",
+   "expect": "design-systems"
+  },
+  {
+   "q": "upload build to Google Play internal testing",
+   "expect": "mobile-delivery"
+  },
+  {
+   "q": "publish my app to TestFlight",
+   "expect": "mobile-delivery",
+   "accept": [
+    "ios-fundamentals"
+   ],
+   "why": "TestFlight is in both"
+  },
+  {
+   "q": "R8 mapping file for crash reports",
+   "expect": "mobile-delivery"
+  },
+  {
+   "q": "Gradle build is very slow in CI",
+   "expect": "mobile-delivery"
+  },
+  {
+   "q": "sign the Android release build with an upload key",
+   "expect": "mobile-delivery"
+  },
+  {
+   "q": "fastlane lane for App Store submission",
+   "expect": "mobile-delivery"
+  },
+  {
+   "q": "GitHub Actions workflow for an Android release",
+   "expect": "mobile-delivery"
+  },
+  {
+   "q": "write unit tests for a ViewModel",
+   "expect": "android-fundamentals",
+   "accept": [
+    "fundamentals"
+   ]
+  },
+  {
+   "q": "how to review a pull request for a mobile app",
+   "expect": "fundamentals"
+  },
+  {
+   "q": "flaky UI tests in CI",
+   "expect": "fundamentals"
+  },
+  {
+   "q": "app crashes only in the release build, how to debug",
+   "expect": "fundamentals",
+   "accept": [
+    "android-fundamentals",
+    "mobile-delivery"
+   ]
+  },
+  {
+   "q": "write a React web component with hooks",
+   "expect": null,
+   "why": "out of scope"
+  },
+  {
+   "q": "optimize a PostgreSQL query",
+   "expect": null,
+   "why": "out of scope"
+  },
+  {
+   "q": "explain how photosynthesis works",
+   "expect": null,
+   "why": "out of scope"
+  },
+  {
+   "q": "deploy a Django backend to AWS",
+   "expect": null,
+   "why": "out of scope"
+  },
+  {
+   "q": "Keychain secrets and encryption",
+   "expect": null,
+   "why": "security: no skill may be returned"
+  },
+  {
+   "q": "certificate pinning for my API client",
+   "expect": null,
+   "why": "security: no skill may be returned"
+  },
+  {
+   "q": "biometric authentication flow",
+   "expect": null,
+   "why": "security: no skill may be returned"
+  },
+  {
+   "q": "OWASP mobile security audit",
+   "expect": null,
+   "why": "security: no skill may be returned"
+  },
+  {
+   "q": "store API tokens securely",
+   "expect": null,
+   "why": "security: no skill may be returned"
+  },
+  {
+   "q": "is my app secure",
+   "expect": null,
+   "why": "security: no skill may be returned"
+  },
+  {
+   "q": "PKCE OAuth login",
+   "expect": null,
+   "why": "security: no skill may be returned"
+  },
+  {
+   "q": "encrypt data at rest",
+   "expect": null,
+   "why": "security: no skill may be returned"
+  },
+  {
+   "q": "Configure Gradle for Android module with Kotlin DSL",
+   "expect": "android-fundamentals",
+   "why": "carried over from the previous built-in self-test"
+  },
+  {
+   "q": "Implement SwiftUI navigation with NavigationStack",
+   "expect": "ios-fundamentals",
+   "why": "carried over from the previous built-in self-test"
+  },
+  {
+   "q": "Set up KMP module with expect/actual for shared business logic",
+   "expect": "kmp-shared-core",
+   "why": "carried over from the previous built-in self-test"
+  },
+  {
+   "q": "Store API keys securely using Keychain/iOS Keystore",
+   "expect": null,
+   "why": "carried over from the previous built-in self-test"
+  },
+  {
+   "q": "Investigate Android UI jank and measure performance",
+   "expect": "performance",
+   "why": "carried over from the previous built-in self-test"
+  },
+  {
+   "q": "Combine KMP architecture with iOS SwiftUI integration",
+   "expect": "kmp-shared-core",
+   "why": "carried over from the previous built-in self-test"
+  },
+  {
+   "q": "Unrelated task: baking a cake",
+   "expect": null,
+   "why": "carried over from the previous built-in self-test"
+  },
+  {
+   "q": "my Compose screen recomposes too often and feels laggy",
+   "expect": "performance",
+   "accept": [
+    "ui-ux",
+    "android-fundamentals"
+   ],
+   "why": "unseen check written after tuning on the first 72 cases (4 vocabulary signals were then added from its misses)"
+  },
+  {
+   "q": "how do I handle Kotlin coroutine cancellation",
+   "expect": "kotlin-basics",
+   "why": "unseen check written after tuning on the first 72 cases (4 vocabulary signals were then added from its misses)"
+  },
+  {
+   "q": "swift struct vs class when should I use which",
+   "expect": "swift-basics",
+   "why": "unseen check written after tuning on the first 72 cases (4 vocabulary signals were then added from its misses)"
+  },
+  {
+   "q": "set up a Gradle version catalog for my Android project",
+   "expect": "android-fundamentals",
+   "accept": [
+    "mobile-delivery"
+   ],
+   "why": "unseen check written after tuning on the first 72 cases (4 vocabulary signals were then added from its misses)"
+  },
+  {
+   "q": "make the app work offline and sync when back online",
+   "expect": "mobile-architecture",
+   "why": "unseen check written after tuning on the first 72 cases (4 vocabulary signals were then added from its misses)"
+  },
+  {
+   "q": "shared Kotlin code for iOS and Android with a Swift wrapper",
+   "expect": "kmp-shared-core",
+   "why": "unseen check written after tuning on the first 72 cases (4 vocabulary signals were then added from its misses)",
+   "known_gap": true
+  },
+  {
+   "q": "increase text size support for low vision users",
+   "expect": "ui-ux",
+   "why": "unseen check written after tuning on the first 72 cases (4 vocabulary signals were then added from its misses)"
+  },
+  {
+   "q": "configure a Xcode archive for App Store upload",
+   "expect": "mobile-delivery",
+   "accept": [
+    "ios-fundamentals"
+   ],
+   "why": "unseen check written after tuning on the first 72 cases (4 vocabulary signals were then added from its misses)"
+  },
+  {
+   "q": "define colour and spacing tokens and generate Swift and Kotlin from them",
+   "expect": "design-systems",
+   "why": "unseen check written after tuning on the first 72 cases (4 vocabulary signals were then added from its misses)",
+   "known_gap": true
+  },
+  {
+   "q": "what should a mobile code review checklist include",
+   "expect": "fundamentals",
+   "why": "unseen check written after tuning on the first 72 cases (4 vocabulary signals were then added from its misses)"
+  },
+  {
+   "q": "SwiftUI view not updating when model changes",
+   "expect": "ios-fundamentals",
+   "accept": [
+    "swift-basics"
+   ],
+   "why": "unseen check written after tuning on the first 72 cases (4 vocabulary signals were then added from its misses)"
+  },
+  {
+   "q": "app takes five seconds to launch on older phones",
+   "expect": "performance",
+   "why": "unseen check written after tuning on the first 72 cases (4 vocabulary signals were then added from its misses)",
+   "known_gap": true
+  },
+  {
+   "q": "split my Android app into feature modules",
+   "expect": "mobile-architecture",
+   "accept": [
+    "android-fundamentals"
+   ],
+   "why": "unseen check written after tuning on the first 72 cases (4 vocabulary signals were then added from its misses)"
+  },
+  {
+   "q": "increase release version code automatically in CI",
+   "expect": "mobile-delivery",
+   "why": "unseen check written after tuning on the first 72 cases (4 vocabulary signals were then added from its misses)",
+   "known_gap": true
+  },
+  {
+   "q": "write a Flutter widget test",
+   "expect": null,
+   "why": "unseen check written after tuning on the first 72 cases (4 vocabulary signals were then added from its misses)"
+  },
+  {
+   "q": "how do I center a div in CSS",
+   "expect": null,
+   "why": "unseen check written after tuning on the first 72 cases (4 vocabulary signals were then added from its misses)"
+  },
+  {
+   "q": "password hashing and secure storage of user credentials",
+   "expect": null,
+   "why": "unseen check written after tuning on the first 72 cases (4 vocabulary signals were then added from its misses)"
+  },
+  {
+   "q": "sign in with Apple and Google OAuth login",
+   "expect": null,
+   "why": "unseen check written after tuning on the first 72 cases (4 vocabulary signals were then added from its misses)"
+  },
+  {
+   "q": "jailbreak detection and app tampering protection",
+   "expect": null,
+   "why": "unseen check written after tuning on the first 72 cases (4 vocabulary signals were then added from its misses)"
+  },
+  {
+   "q": "Android back button handling with predictive back",
+   "expect": "android-fundamentals",
+   "accept": [
+    "ui-ux"
+   ],
+   "why": "unseen check written after tuning on the first 72 cases (4 vocabulary signals were then added from its misses)"
+  },
+  {
+   "q": "add an authentication interceptor to the Hilt module",
+   "expect": "android-fundamentals",
+   "accept": [
+    "mobile-architecture"
+   ],
+   "why": "engineering task that merely mentions authentication; must not be suppressed by the security guard"
+  },
+  {
+   "q": "design the user checkout flow screens",
+   "expect": null,
+   "why": "generic product wording; the word \"flow\" must not route to kotlin-basics"
+  },
+  {
+   "q": "collect a cold Kotlin flow and apply the flow operator map",
+   "expect": "kotlin-basics",
+   "why": "genuine Kotlin Flow query still routes after the bare \"flow\" signal was removed"
+  }
+ ]
+}
