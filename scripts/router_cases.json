@@ -490,6 +490,25 @@
    "q": "collect a cold Kotlin flow and apply the flow operator map",
    "expect": "kotlin-basics",
    "why": "genuine Kotlin Flow query still routes after the bare \"flow\" signal was removed"
+  },
+  {
+   "q": "run the tests after my change",
+   "expect": "fundamentals",
+   "why": "verify loop for an existing project (fundamentals section 10)"
+  },
+  {
+   "q": "how do I check my change works in an existing project",
+   "expect": "fundamentals",
+   "why": "existing-project workflow (fundamentals section 10)"
+  },
+  {
+   "q": "build and test an existing iOS project from the command line",
+   "expect": "fundamentals",
+   "accept": [
+    "ios-fundamentals",
+    "mobile-delivery"
+   ],
+   "why": "platform command-line verification may also be served by a platform skill"
   }
  ]
 }

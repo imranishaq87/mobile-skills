@@ -36,6 +36,11 @@ categories:
       - "flaky"
       - "unit test"
       - "ui test"
+      - "existing project"
+      - "existing app"
+      - "existing codebase"
+      - "run the tests"
+      - "run tests"
     cross_references:
       - "android-fundamentals"
       - "ios-fundamentals"
@@ -47,7 +52,7 @@ categories:
       - "mobile-delivery"
     status: "implemented"
     evidence_level: "inspected"
-    estimated_tokens: 4126
+    estimated_tokens: 4916
 
   - id: "ui-ux"
     name: "UI/UX Engineering"
