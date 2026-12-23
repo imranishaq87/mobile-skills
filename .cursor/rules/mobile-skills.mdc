@@ -1,0 +1,19 @@
+---
+description: Mobile engineering skills for Android, iOS, Kotlin, Swift, KMP, UI/UX, architecture, design systems, performance, build and release. Use when working on mobile app code, builds or releases.
+alwaysApply: false
+---
+
+Open the one skill file that matches the task and follow its Topic Router for anything else; do not open all of them.
+To route automatically run `python3 scripts/topic_router.py "<task in one sentence>"` and open the returned file.
+
+- `skills/fundamentals/SKILL.md`: Cross-platform mobile engineering principles
+- `skills/ui-ux/SKILL.md`: Mobile UI and UX for Compose, SwiftUI and Compose Multiplatform
+- `skills/kotlin-basics/SKILL.md`: Kotlin language essentials for Android and KMP
+- `skills/kmp-shared-core/SKILL.md`: Kotlin Multiplatform for mobile
+- `skills/android-fundamentals/SKILL.md`: Modern Android engineering basics
+- `skills/swift-basics/SKILL.md`: Swift language essentials for iOS development
+- `skills/ios-fundamentals/SKILL.md`: Modern iOS engineering basics
+- `skills/performance/SKILL.md`: Measure-first performance practice for Android, iOS and KMP
+- `skills/mobile-architecture/SKILL.md`: App structure decisions for Android, native iOS and Kotlin Multiplatform
+- `skills/design-systems/SKILL.md`: Design tokens, theming, typography and component APIs
+- `skills/mobile-delivery/SKILL.md`: Build, sign, shrink and ship mobile apps

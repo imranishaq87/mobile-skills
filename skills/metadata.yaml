@@ -1,0 +1,474 @@
+# Mobile-Skills Per-Skill Metadata Index
+# Canonical per-skill metadata for discovery and progressive loading
+# Version: 1.0
+# Source: generated from the SKILL.md files; counts corrected 2026-12-24 (11 skills)
+
+schema_version: "1.0"
+generated: "2026-12-02"
+source: "mobile-skills/SKILL_ROOT.md"
+source: "mobile-skills/index/root.yaml"
+
+# Per-skill metadata: 11 implemented skills
+skills:
+  - id: "fundamentals"
+    name: "Mobile Development Fundamentals"
+    description: "Cross-platform mobile practice: lifecycle and constraints, architecture, testing, debugging, code review, dependency management, CI/CD and release, observability, documentation"
+    skill_path: "skills/fundamentals/SKILL.md"
+    license: "Apache-2.0"
+    version: "2.0.0"
+    author: "Mobile-Skills Project"
+    provider: "Mobile-Skills"
+    agent_version: "1.0"
+    passes_linter: true
+    compile_test: false
+    reviewed_by: "Mobile-Skills Project"
+    estimated_tokens: 4126
+    baseline_without_skill: 1800
+    discovery_signals:
+      - "lifecycle"
+      - "build"
+      - "distribution"
+      - "observability"
+      - "resource-constraints"
+      - "platform-conventions"
+      - "app-lifecycle"
+      - "testing"
+      - "debugging"
+      - "code-review"
+      - "ci-cd"
+      - "dependencies"
+      - "pipeline"
+      - "release"
+    cross_references:
+      - "android-fundamentals"
+      - "ios-fundamentals"
+      - "kmp-shared-core"
+      - "kotlin-basics"
+      - "ui-ux"
+      - "performance"
+      - "mobile-architecture"
+      - "mobile-delivery"
+    status: "implemented"
+    evidence_level: "inspected"
+
+  - id: "ui-ux"
+    name: "UI/UX Engineering"
+    description: "Platform-native UI (Material 3 Compose, SwiftUI/HIG), UI state, Compose Multiplatform, accessibility, forms and error recovery, adaptive and localised layouts, UI testing"
+    skill_path: "skills/ui-ux/SKILL.md"
+    license: "Apache-2.0"
+    version: "1.1.0"
+    author: "Mobile-Skills Project"
+    provider: "Mobile-Skills"
+    agent_version: "1.0"
+    passes_linter: true
+    compile_test: false
+    reviewed_by: "Mobile-Skills Project"
+    estimated_tokens: 3604
+    baseline_without_skill: 2000
+    discovery_signals:
+      - "ui"
+      - "ux"
+      - "compose"
+      - "material"
+      - "accessibility"
+      - "design-system"
+      - "human-interface"
+      - "talkback"
+      - "voiceover"
+      - "swiftui"
+      - "dynamic-type"
+    cross_references:
+      - "android-fundamentals"
+      - "ios-fundamentals"
+      - "kmp-shared-core"
+      - "performance"
+      - "design-systems"
+    status: "implemented"
+    evidence_level: "inspected"
+
+  - id: "kotlin-basics"
+    name: "Kotlin Basics for Mobile"
+    description: "Kotlin for mobile: null safety, immutability, data/sealed/value classes, scope functions, collections and sequences, coroutines and Flow, generics, Java and Swift interop, pitfalls"
+    skill_path: "skills/kotlin-basics/SKILL.md"
+    license: "Apache-2.0"
+    version: "2.0.0"
+    author: "Mobile-Skills Project"
+    provider: "Mobile-Skills"
+    agent_version: "1.0"
+    passes_linter: true
+    compile_test: false
+    reviewed_by: "Mobile-Skills Project"
+    estimated_tokens: 3478
+    baseline_without_skill: 1700
+    discovery_signals:
+      - "kotlin"
+      - "coroutines"
+      - "flow"
+      - "null-safety"
+      - "generics"
+      - "scope-functions"
+      - "type-system"
+      - "stateflow"
+      - "sealed"
+      - "suspend"
+      - "dispatchers"
+    cross_references:
+      - "fundamentals"
+      - "kmp-shared-core"
+      - "android-fundamentals"
+      - "performance"
+      - "swift-basics"
+      - "ui-ux"
+    status: "implemented"
+    evidence_level: "inspected"
+
+  - id: "kmp-shared-core"
+    name: "Kotlin Multiplatform Shared Core"
+    description: "Kotlin Multiplatform for mobile: what to share, source sets and Gradle structure, interfaces vs expect/actual, Ktor and serialization, SQLDelight/Room, shared state and DI, iOS framework integration, Compose Multiplatform decision, shared tests"
+    skill_path: "skills/kmp-shared-core/SKILL.md"
+    license: "Apache-2.0"
+    version: "2.0.0"
+    author: "Mobile-Skills Project"
+    provider: "Mobile-Skills"
+    agent_version: "1.0"
+    passes_linter: true
+    compile_test: false
+    reviewed_by: "Mobile-Skills Project"
+    estimated_tokens: 4587
+    baseline_without_skill: 2200
+    discovery_signals:
+      - "kmp"
+      - "multiplatform"
+      - "expect-actual"
+      - "commonMain"
+      - "androidMain"
+      - "iosMain"
+      - "source-sets"
+      - "platform-boundaries"
+      - "ktor"
+      - "sqldelight"
+      - "koin"
+      - "kotlin-native"
+    cross_references:
+      - "kotlin-basics"
+      - "android-fundamentals"
+      - "ios-fundamentals"
+      - "fundamentals"
+      - "ui-ux"
+      - "swift-basics"
+      - "mobile-architecture"
+      - "mobile-delivery"
+    status: "implemented"
+    evidence_level: "inspected"
+
+  - id: "android-fundamentals"
+    name: "Android Fundamentals"
+    description: "Modern Android basics: components and lifecycle, Compose app architecture, ViewModel and state, Navigation, Room, WorkManager, permissions, networking, Hilt, Gradle and version catalogs, testing"
+    skill_path: "skills/android-fundamentals/SKILL.md"
+    license: "Apache-2.0"
+    version: "2.0.0"
+    author: "Mobile-Skills Project"
+    provider: "Mobile-Skills"
+    agent_version: "1.0"
+    passes_linter: true
+    compile_test: false
+    reviewed_by: "Mobile-Skills Project"
+    estimated_tokens: 5330
+    baseline_without_skill: 1900
+    discovery_signals:
+      - "android"
+      - "gradle"
+      - "activity"
+      - "fragment"
+      - "viewmodel"
+      - "jetpack"
+      - "manifest"
+      - "build-variants"
+      - "room"
+      - "workmanager"
+      - "hilt"
+      - "navigation"
+      - "compose-state"
+    cross_references:
+      - "kotlin-basics"
+      - "fundamentals"
+      - "kmp-shared-core"
+      - "ui-ux"
+      - "performance"
+      - "mobile-architecture"
+      - "mobile-delivery"
+    status: "implemented"
+    evidence_level: "inspected"
+
+  - id: "swift-basics"
+    name: "Swift Basics for Mobile"
+    description: "Swift for iOS: optionals, structs/classes/enums, protocols and generics, closures, errors and Codable, async/await, actors and Sendable (Swift 6), ARC, property wrappers and pitfalls"
+    skill_path: "skills/swift-basics/SKILL.md"
+    license: "Apache-2.0"
+    version: "2.0.0"
+    author: "Mobile-Skills Project"
+    provider: "Mobile-Skills"
+    agent_version: "1.0"
+    passes_linter: true
+    compile_test: false
+    reviewed_by: "Mobile-Skills Project"
+    estimated_tokens: 4365
+    baseline_without_skill: 1800
+    discovery_signals:
+      - "swift"
+      - "optionals"
+      - "protocols"
+      - "generics"
+      - "concurrency"
+      - "async-await"
+      - "arc"
+      - "memory-management"
+      - "actor"
+      - "sendable"
+      - "codable"
+      - "swift-6"
+    cross_references:
+      - "fundamentals"
+      - "ios-fundamentals"
+      - "kmp-shared-core"
+      - "kotlin-basics"
+      - "ui-ux"
+      - "performance"
+    status: "implemented"
+    evidence_level: "inspected"
+
+  - id: "ios-fundamentals"
+    name: "iOS Fundamentals"
+    description: "Modern iOS basics: project setup, app lifecycle, SwiftUI state and Observation, NavigationStack and deep links, SwiftData, URLSession repositories, background work, permissions, SPM, Swift Testing, distribution"
+    skill_path: "skills/ios-fundamentals/SKILL.md"
+    license: "Apache-2.0"
+    version: "2.0.0"
+    author: "Mobile-Skills Project"
+    provider: "Mobile-Skills"
+    agent_version: "1.0"
+    passes_linter: true
+    compile_test: false
+    reviewed_by: "Mobile-Skills Project"
+    estimated_tokens: 4573
+    baseline_without_skill: 2000
+    discovery_signals:
+      - "ios"
+      - "swiftui"
+      - "navigationstack"
+      - "xcode"
+      - "app-store"
+      - "app-lifecycle"
+      - "platform-capabilities"
+      - "swiftdata"
+      - "observable"
+      - "testflight"
+      - "universal-links"
+    cross_references:
+      - "swift-basics"
+      - "fundamentals"
+      - "kmp-shared-core"
+      - "ui-ux"
+      - "performance"
+      - "mobile-architecture"
+      - "mobile-delivery"
+    status: "implemented"
+    evidence_level: "inspected"
+
+  - id: "performance"
+    name: "Performance Profiling Basics"
+    description: "Measure-first mobile performance: startup, jank, hangs, memory, battery, network; Macrobenchmark and Baseline Profiles, Instruments and MetricKit, Compose and SwiftUI rendering, KMP boundary costs, regression guards"
+    skill_path: "skills/performance/SKILL.md"
+    license: "Apache-2.0"
+    version: "2.0.0"
+    author: "Mobile-Skills Project"
+    provider: "Mobile-Skills"
+    agent_version: "1.0"
+    passes_linter: true
+    compile_test: false
+    reviewed_by: "Mobile-Skills Project"
+    estimated_tokens: 3404
+    baseline_without_skill: 2100
+    discovery_signals:
+      - "performance"
+      - "profiling"
+      - "benchmark"
+      - "bottleneck"
+      - "memory-leak"
+      - "startup-time"
+      - "macrobenchmark"
+      - "instruments"
+      - "profiler"
+      - "jank"
+      - "baseline-profile"
+      - "metrickit"
+      - "hangs"
+    cross_references:
+      - "fundamentals"
+      - "android-fundamentals"
+      - "ios-fundamentals"
+      - "ui-ux"
+      - "kmp-shared-core"
+    status: "implemented"
+    evidence_level: "inspected"
+
+  - id: "mobile-architecture"
+    name: "Mobile Architecture"
+    description: "App structure decisions for Android, native iOS and KMP: MVVM vs MVI, state and one-off effects, layers, modularisation, dependency injection and scopes, concurrency ownership, offline-first sync, feature flags"
+    skill_path: "skills/mobile-architecture/SKILL.md"
+    license: "Apache-2.0"
+    version: "1.0.0"
+    author: "Mobile-Skills Project"
+    provider: "Mobile-Skills"
+    agent_version: "1.0"
+    passes_linter: true
+    compile_test: false
+    reviewed_by: "Mobile-Skills Project"
+    estimated_tokens: 3968
+    baseline_without_skill: 2000
+    discovery_signals:
+      - "architecture"
+      - "mvvm"
+      - "mvi"
+      - "reducer"
+      - "unidirectional"
+      - "modulari"
+      - "dependency injection"
+      - "offline-first"
+      - "feature flag"
+      - "state holder"
+      - "use case"
+    cross_references:
+      - "fundamentals"
+      - "android-fundamentals"
+      - "ios-fundamentals"
+      - "kmp-shared-core"
+      - "kotlin-basics"
+      - "swift-basics"
+      - "ui-ux"
+    status: "implemented"
+    evidence_level: "inspected"
+
+  - id: "design-systems"
+    name: "Design Systems for Mobile"
+    description: "Design tokens, theming, typography and component APIs for Compose, SwiftUI and Compose Multiplatform; token pipelines (DTCG, Style Dictionary); design-to-code workflows with Figma; accessibility and responsive rules as tokens"
+    skill_path: "skills/design-systems/SKILL.md"
+    license: "Apache-2.0"
+    version: "1.0.0"
+    author: "Mobile-Skills Project"
+    provider: "Mobile-Skills"
+    agent_version: "1.0"
+    passes_linter: true
+    compile_test: false
+    reviewed_by: "Mobile-Skills Project"
+    estimated_tokens: 3905
+    baseline_without_skill: 1800
+    discovery_signals:
+      - "design token"
+      - "design system"
+      - "theming"
+      - "typography"
+      - "figma"
+      - "dtcg"
+      - "style dictionary"
+      - "code connect"
+      - "design-to-code"
+      - "color scheme"
+      - "palette"
+      - "component library"
+    cross_references:
+      - "ui-ux"
+      - "android-fundamentals"
+      - "ios-fundamentals"
+      - "kmp-shared-core"
+      - "performance"
+    status: "implemented"
+    evidence_level: "inspected"
+
+  - id: "mobile-delivery"
+    name: "Mobile Delivery"
+    description: "Build, sign, shrink and ship mobile apps: Android Gradle speed, signing, R8, AAB and Play releases; Xcode archive and export, certificates, provisioning, TestFlight and App Store releases, XCFrameworks; CI/CD pipelines for both platforms"
+    skill_path: "skills/mobile-delivery/SKILL.md"
+    license: "Apache-2.0"
+    version: "1.0.0"
+    author: "Mobile-Skills Project"
+    provider: "Mobile-Skills"
+    agent_version: "1.0"
+    passes_linter: true
+    compile_test: false
+    reviewed_by: "Mobile-Skills Project"
+    estimated_tokens: 5433
+    baseline_without_skill: 2000
+    discovery_signals:
+      - "signing"
+      - "r8"
+      - "proguard"
+      - "mapping.txt"
+      - "versioncode"
+      - "play console"
+      - "staged rollout"
+      - "xcodebuild"
+      - "provisioning"
+      - "fastlane"
+      - "xcframework"
+      - "github actions"
+      - "app store connect"
+      - "release train"
+      - "build cache"
+      - "exportarchive"
+      - "build speed"
+      - "slow build"
+      - "configuration cache"
+      - "gradle build"
+    cross_references:
+      - "fundamentals"
+      - "android-fundamentals"
+      - "ios-fundamentals"
+      - "kmp-shared-core"
+      - "performance"
+      - "mobile-architecture"
+    status: "implemented"
+    evidence_level: "inspected"
+
+# Cross-skill reference map for Topic Router resolution
+# Each entry: source_skill_id -> [target_skill_ids]
+topic_router_map:
+  fundamentals: ["android-fundamentals", "ios-fundamentals", "kmp-shared-core", "kotlin-basics", "ui-ux", "performance", "mobile-architecture", "mobile-delivery"]
+  ui-ux: ["android-fundamentals", "ios-fundamentals", "kmp-shared-core", "performance", "design-systems"]
+  kotlin-basics: ["fundamentals", "kmp-shared-core", "android-fundamentals", "performance"]
+  kmp-shared-core: ["kotlin-basics", "android-fundamentals", "ios-fundamentals", "fundamentals", "mobile-architecture", "mobile-delivery"]
+  android-fundamentals: ["kotlin-basics", "fundamentals", "kmp-shared-core", "ui-ux", "performance", "mobile-architecture", "mobile-delivery"]
+  swift-basics: ["fundamentals", "ios-fundamentals", "kmp-shared-core"]
+  ios-fundamentals: ["swift-basics", "fundamentals", "kmp-shared-core", "ui-ux", "performance", "mobile-architecture", "mobile-delivery"]
+  performance: ["fundamentals", "android-fundamentals", "ios-fundamentals", "ui-ux", "kmp-shared-core"]
+  mobile-delivery: ["fundamentals", "android-fundamentals", "ios-fundamentals", "kmp-shared-core", "performance", "mobile-architecture"]
+  design-systems: ["ui-ux", "android-fundamentals", "ios-fundamentals", "kmp-shared-core", "performance"]
+  mobile-architecture: ["fundamentals", "android-fundamentals", "ios-fundamentals", "kmp-shared-core", "kotlin-basics", "swift-basics", "ui-ux"]
+
+# Metadata for agent consumption
+metadata:
+  total_skills: 11
+  implemented_skills: 11
+  planned_skills: 0
+  default_loading_strategy: "root + primary_skill_only"
+  token_budget_estimate:
+    root_only: 2634
+    root_plus_one_skill: 6886
+    root_plus_one_skill_plus_one_subskill: 11138
+    average_skill_tokens: 4252
+    average_baseline_without_skill: 1983
+  progressive_loading: true
+  portable_format: "SKILL.md (YAML frontmatter + Markdown)"
+  agent_adapters:
+    - "codex: AGENTS.md or .codex/rules/"
+    - "claude_code: CLAUDE.md or .claude/"
+    - "cursor: .cursor/rules/"
+  topic_router_enabled: true
+  verification_markers_present: true
+  license_verified: "Apache-2.0 chosen by the owner 2026-12-24; LICENSE file added (standard text); third-party credits in NOTICE.md"
+
+# License consistency check
+license_consistency:
+  declared_in_skill_files: "Apache-2.0"   # matches the owner's decision
+  project_licence_decided: true
+  source_attribution: "Original text in our own words; upstream credits and open items in NOTICE.md"
+
