@@ -246,8 +246,8 @@ def _signal_present(signal, normalized_task):
     return rx.search(normalized_task) is not None
 
 
-# Security-related tasks get no skill: the security skill is not part of this distribution, so these
-# queries must not be routed to an unrelated skill by an incidental word. Only unambiguous security terms
+# Security-related tasks get no skill while no usable security skill is registered (it is absent from
+# this distribution, or quarantined), so these queries must not be routed to an unrelated skill by an incidental word. Only unambiguous security terms
 # are listed. Words that are also ordinary engineering plumbing ("authentication interceptor", "OAuth
 # login screen") are deliberately NOT listed, so those tasks still route by their engineering words.
 _SECURITY_RE = re.compile(
@@ -400,7 +400,9 @@ def discover_skills(task_description, metadata_path=None, top_n=3):
             target.setdefault(sig, []).append(sid)
 
     # 4. Match task description against weighted signals
-    security_task = _security_intent(task_description)
+    # The guard applies only while no usable security skill is registered (absent, or quarantined).
+    security_usable = 'security' in skill_map and 'security' not in quarantined
+    security_task = _security_intent(task_description) and not security_usable
     skill_scores = {} if security_task else match_signals(task_description, signals_to_skills)
 
     # 5. Rank top skills with activity priority
