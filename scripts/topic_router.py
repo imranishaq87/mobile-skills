@@ -250,6 +250,8 @@ def _signal_present(signal, normalized_task):
 # this distribution, or quarantined), so these queries must not be routed to an unrelated skill by an incidental word. Only unambiguous security terms
 # are listed. Words that are also ordinary engineering plumbing ("authentication interceptor", "OAuth
 # login screen") are deliberately NOT listed, so those tasks still route by their engineering words.
+# A request with these words that also matches engineering signals (see _has_engineering_evidence), for example
+# "fix SSL handshake failure in CI Gradle build", is a mixed request and is routed normally.
 _SECURITY_RE = re.compile(
     r'(?<![a-z0-9])(?:security|secur(?:e|ed|ely)|biometric\w*|encrypt\w*|decrypt\w*|'
     r'keychain|pinning|pkce|owasp|tls|ssl|secrets?)(?![a-z0-9])')
@@ -257,6 +259,21 @@ _SECURITY_RE = re.compile(
 
 def _security_intent(task_description):
     return _SECURITY_RE.search(_normalise(task_description)) is not None
+
+
+def _has_engineering_evidence(skill_scores):
+    """True when the matched signals show an engineering task alongside the security words.
+
+    Strong evidence is a matched activity signal (weight 2, for example "gradle build", "signing", "compose")
+    or at least two distinct matched signals that are neither activity nor a bare platform word. A bare platform
+    word alone ("ios", "android") is not evidence, so "store API keys in the iOS keychain" stays a pure
+    security request.
+    """
+    weights = _get_signal_weights()
+    seen = {sig for v in skill_scores.values() for sig in v['matched_signals']}
+    if any(weights.get(sig.lower(), 1) >= 2 for sig in seen):
+        return True
+    return sum(1 for sig in seen if _classify_signal(sig) == 'generic') >= 2
 
 
 def match_signals(task_description, signals_dict):
@@ -402,8 +419,13 @@ def discover_skills(task_description, metadata_path=None, top_n=3):
     # 4. Match task description against weighted signals
     # The guard applies only while no usable security skill is registered (absent, or quarantined).
     security_usable = 'security' in skill_map and 'security' not in quarantined
+    skill_scores = match_signals(task_description, signals_to_skills)
     security_task = _security_intent(task_description) and not security_usable
-    skill_scores = {} if security_task else match_signals(task_description, signals_to_skills)
+    if security_task:
+        if _has_engineering_evidence(skill_scores):
+            security_task = False        # mixed engineering/security request: route by its engineering signals
+        else:
+            skill_scores = {}            # pure security request: no skill
 
     # 5. Rank top skills with activity priority
     ranked = rank_skills(skill_scores, top_n=top_n)
