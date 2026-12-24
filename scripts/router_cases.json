@@ -490,6 +490,35 @@
    "q": "collect a cold Kotlin flow and apply the flow operator map",
    "expect": "kotlin-basics",
    "why": "genuine Kotlin Flow query still routes after the bare \"flow\" signal was removed"
+  },
+  {
+   "q": "Store release signing secrets in GitHub Actions for the Android build",
+   "expect": "mobile-delivery",
+   "why": "mixed request: signing and GitHub Actions are engineering signals, so the security guard must not block it"
+  },
+  {
+   "q": "Fix SSL handshake failure in CI Gradle build",
+   "expect": "mobile-delivery",
+   "why": "mixed request: a Gradle build failure that mentions SSL is routed normally"
+  },
+  {
+   "q": "Decryption of the secrets.xcconfig in fastlane release",
+   "expect": "mobile-delivery",
+   "why": "mixed request: fastlane release configuration that mentions secrets and decryption is routed normally"
+  },
+  {
+   "q": "Add SwiftUI navigation with a security settings screen",
+   "expect": "ios-fundamentals",
+   "accept": [
+    "ui-ux",
+    "android-fundamentals"
+   ],
+   "why": "mixed request: SwiftUI navigation with a screen named for security must be routed, not blocked; the primary skill for SwiftUI navigation wording is a separate ranking matter, so any non-null routing passes"
+  },
+  {
+   "q": "Biometric login screen layout in Compose",
+   "expect": "ui-ux",
+   "why": "mixed request: Compose screen layout is a UI task even though it mentions biometrics"
   }
  ]
 }
