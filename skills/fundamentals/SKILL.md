@@ -108,6 +108,34 @@ Build, signing, R8, Play and App Store mechanics and pipeline templates: `mobile
 - Record the supported OS range, device matrix and tool versions in one place; update it when minimums change.
 - Write pull request descriptions with what, why, how tested, screenshots for UI changes. State measurements with device, OS, build and date, and show the denominator (for example "p95 of 20 cold starts on a mid-range device"), never a bare number.
 
+### 10. Working in an Existing Project
+Most tasks change an app that already exists: orient first, match what is there, then prove the change works.
+
+**Orient before editing**
+- Identify the stack from markers: `settings.gradle(.kts)` with `gradle/libs.versions.toml` (Android or KMP; `build-logic/` holds convention plugins); `*.xcworkspace`, `*.xcodeproj` or `Package.swift` (iOS; schemes via `xcodebuild -list`); a `commonMain` source set (KMP).
+- Read the repo's own guidance first (README, CONTRIBUTING, AGENTS.md, lint config), then copy the nearest similar feature: UI toolkit, state holder, DI, navigation, persistence and test style.
+- Do not migrate (XML to Compose, `LiveData` to `Flow`, `ObservableObject` to `@Observable`, CocoaPods to SPM, kapt to KSP) or bump toolchain and dependency versions unless asked; name them as follow-ups. Check `minSdk` or the deployment target before using a newer API.
+
+**Verify, narrowest first** (replace `<placeholders>`; use `./gradlew` when the repo has the wrapper)
+
+| Goal | Android (Gradle) | iOS / Swift |
+|---|---|---|
+| Tests for one module or scheme | `./gradlew :<module>:test<Variant>UnitTest`; one class: `--tests '<ClassName>'` | `xcodebuild -scheme <scheme> -destination 'platform=iOS Simulator,name=<device>' test`. Swift package: `swift test --filter <regex>` |
+| Static checks | `./gradlew :<module>:lint<Variant>` | the project's SwiftLint or SwiftFormat config, if present |
+| On a device | `./gradlew :<module>:connected<Variant>AndroidTest` (needs `adb devices` to list one) | a UI test target through the same `xcodebuild` command |
+
+- Android reports: `<module>/build/reports/tests/` (HTML) and `build/test-results/` (XML); lint prints its report path.
+- Find an iOS destination with `xcrun simctl list devices available` or `xcodebuild -scheme <scheme> -showdestinations`.
+- Shared KMP code: `kmp-shared-core` section 9.
+
+**When it fails**
+- Read the first error (Gradle "What went wrong", the first `error:` line in Xcode output), not the last line. Rerun only the failing target; add `--stacktrace` or `--info` (Gradle) for detail, and `--continue` to see every failing task.
+- Decide the cause with evidence: your change, an already-failing test (compare with unmodified code in a clean checkout), or the environment (SDK, JDK, simulator, signing, network). Do not bump versions blindly (compatibility: `android-fundamentals` section 9).
+- Never delete, skip or loosen a test, raise a threshold or run with `-x test` to get green. If behaviour changed on purpose, update the test and say why.
+- Report exactly which commands ran and their results. If you could not run something (no device, simulator or SDK), say so and give the command for the user; never claim a test passed that was not run.
+
+Related: testing principles in section 3 above; `android-fundamentals` section 10; `ios-fundamentals` section 8; `mobile-delivery` for CI and release.
+
 ## Topic Router
 
 - **architecture / modularisation / DI / offline-first** -> `mobile-architecture`; **signing / release / CI pipelines** -> `mobile-delivery`
@@ -133,8 +161,8 @@ verified-for: ["android", "ios", "kmp"]
 passes-linter: true
 compile-test: false
 reviewed-by: "Mobile-Skills Project"
-note: "v2.0.0 replaced v1.0.0. Process guidance only; no code to compile. Tool names reflect established practice and were not re-fetched; confirm current status of third-party tools before adopting."
+note: "v2.0.0 replaced v1.0.0. Process guidance only; no code to compile. Tool names reflect established practice and were not re-fetched; confirm current status of third-party tools before adopting. Section 10 commands were checked on 2026-12-23 against local xcodebuild, simctl, swift and Gradle help output and the official Android and Gradle command-line pages; they were not run against a project."
 
 ## Token Impact
-estimated-tokens: 4126
+estimated-tokens: 4916
 baseline-without-skill: 1800

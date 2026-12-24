@@ -519,6 +519,25 @@
    "q": "Biometric login screen layout in Compose",
    "expect": "ui-ux",
    "why": "mixed request: Compose screen layout is a UI task even though it mentions biometrics"
+  },
+  {
+   "q": "run the tests after my change",
+   "expect": "fundamentals",
+   "why": "verify loop for an existing project (fundamentals section 10)"
+  },
+  {
+   "q": "how do I check my change works in an existing project",
+   "expect": "fundamentals",
+   "why": "existing-project workflow (fundamentals section 10)"
+  },
+  {
+   "q": "build and test an existing iOS project from the command line",
+   "expect": "fundamentals",
+   "accept": [
+    "ios-fundamentals",
+    "mobile-delivery"
+   ],
+   "why": "platform command-line verification may also be served by a platform skill"
   }
  ]
 }
