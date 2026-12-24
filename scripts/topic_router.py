@@ -266,16 +266,27 @@ def _security_intent(task_description):
     return _SECURITY_RE.search(_normalise(task_description)) is not None
 
 
-def _has_engineering_evidence(skill_scores):
+def _security_term_count(task_description):
+    """Number of distinct security terms in the task ("secrets" and "keychain" count as two)."""
+    return len({m.group(0) for m in _SECURITY_RE.finditer(_normalise(task_description))})
+
+
+def _has_engineering_evidence(skill_scores, security_terms=0):
     """True when the matched signals show an engineering task alongside the security words.
 
     Strong evidence is a matched activity signal (weight 2, for example "gradle build", "signing", "compose")
     or at least two distinct matched signals that are neither activity nor a bare platform word. A bare platform
     word alone ("ios", "android") is not evidence, so "store API keys in the iOS keychain" stays a pure
-    security request.
+    security request. The summed weight of the distinct matched signals must also exceed the number of
+    distinct security terms, so security-dominant wording is not unlocked by one incidental signal.
     """
     weights = _get_signal_weights()
     seen = {sig for v in skill_scores.values() for sig in v['matched_signals']}
+    # Security-dominant guard: the engineering signals must outweigh the security wording, otherwise one
+    # incidental engineering word ("spacing token", "compose") would unlock a request that is about security
+    # ("store the spacing token secrets in keychain": 2 security terms, one activity signal worth 2).
+    if sum(weights.get(sig.lower(), 1) for sig in seen) <= security_terms:
+        return False
     if any(weights.get(sig.lower(), 1) >= 2 for sig in seen):
         return True
     return sum(1 for sig in seen if _classify_signal(sig) == 'generic') >= 2
@@ -427,7 +438,7 @@ def discover_skills(task_description, metadata_path=None, top_n=3):
     skill_scores = match_signals(task_description, signals_to_skills)
     security_task = _security_intent(task_description) and not security_usable
     if security_task:
-        if _has_engineering_evidence(skill_scores):
+        if _has_engineering_evidence(skill_scores, _security_term_count(task_description)):
             security_task = False        # mixed engineering/security request: route by its engineering signals
         else:
             skill_scores = {}            # pure security request: no skill

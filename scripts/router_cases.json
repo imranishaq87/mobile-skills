@@ -616,6 +616,46 @@
    "q": "encrypt auth tokens with the iOS keychain",
    "expect": null,
    "why": "pure security request stays blocked; \"tokens\" does not unlock engineering routing"
+  },
+  {
+   "q": "store the spacing token secrets in keychain",
+   "expect": null,
+   "why": "security-dominant request: one incidental engineering signal must not unlock it"
+  },
+  {
+   "q": "store design token secrets in keychain",
+   "expect": null,
+   "why": "security-dominant request: one incidental engineering signal must not unlock it"
+  },
+  {
+   "q": "store API secrets in the keychain in a Compose app",
+   "expect": null,
+   "why": "security-dominant request: one incidental engineering signal must not unlock it"
+  },
+  {
+   "q": "Decrypt the secrets file in the fastlane release lane",
+   "expect": "mobile-delivery",
+   "why": "genuine mixed request: delivery signals outweigh the security words"
+  },
+  {
+   "q": "store release signing secrets for the Gradle build in GitHub Actions",
+   "expect": "mobile-delivery",
+   "why": "genuine mixed request"
+  },
+  {
+   "q": "generate Swift and Kotlin design tokens from Figma with Style Dictionary",
+   "expect": "design-systems",
+   "why": "normal design-system request mentioning tokens"
+  },
+  {
+   "q": "rename the spacing tokens in our design system",
+   "expect": "design-systems",
+   "why": "normal design-system request mentioning tokens"
+  },
+  {
+   "q": "encrypt secrets and keychain access for my API client",
+   "expect": null,
+   "why": "pure security request stays blocked"
   }
  ]
 }
