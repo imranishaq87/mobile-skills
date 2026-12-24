@@ -318,14 +318,14 @@ skills:
     description: "Measure-first mobile performance: startup, jank, hangs, memory, battery, network; Macrobenchmark and Baseline Profiles, Instruments and MetricKit, Compose and SwiftUI rendering, KMP boundary costs, regression guards"
     skill_path: "skills/performance/SKILL.md"
     license: "Apache-2.0"
-    version: "2.0.0"
+    version: "2.1.0"
     author: "Mobile-Skills Project"
     provider: "Mobile-Skills"
     agent_version: "1.0"
     passes_linter: true
     compile_test: false
     reviewed_by: "Mobile-Skills Project"
-    estimated_tokens: 3404
+    estimated_tokens: 7330
     baseline_without_skill: 2100
     discovery_signals:
       - "performance"
