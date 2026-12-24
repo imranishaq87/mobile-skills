@@ -127,11 +127,137 @@ fun createClient(engine: HttpClientEngine? = null): HttpClient {
 - Kotlin/Native produces a framework (Objective-C header, Swift consumes it). Use `isStatic = true` unless you have a reason; one framework per app (an umbrella module re-exporting feature modules with `export`) avoids duplicate runtimes.
 - Xcode builds the framework through Gradle: in the iOS app's Build Phases add a Run Script that runs `./gradlew :shared:embedAndSignAppleFrameworkForXcode` before *Compile Sources*, and set the framework search path from `$(SRCROOT)/../shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)`. Keep Xcode's "User Script Sandboxing" off for that phase. The KMP wizard generates a working project to copy from.
 - Distribution as a binary: an XCFramework (`XCFramework()` helper) through SwiftPM binary target or CocoaPods; the Kotlin CocoaPods plugin exists but SPM-based flows are the direction. Check current docs.
-- **API shape for Swift:**
-  - `suspend` functions become `async throws` functions in Swift; only `CancellationException` and explicitly `@Throws`-annotated exception types propagate as Swift errors, so add `@Throws(CancellationException::class)` or a subclass list, or return a result type instead.
-  - `Flow` is not usable from Swift directly: expose a small wrapper (callback with a closing handle) or use a library such as SKIE or KMP-NativeCoroutines, and test the Swift side.
-  - Kotlin `enum`, `sealed` and generics are bridged imperfectly: prefer simple data classes, concrete types and `Int`/`Long` carefully (they map to `Int32`/`Int64`).
+- **API shape for Swift** (Kotlin/Native Objective-C interop rules):
+  - `suspend` functions always get a completion-handler form; the Swift `async` form is experimental (check the generated header). Only `CancellationException` and `@Throws` classes (and subclasses) arrive as Swift errors; any other exception terminates the app, so translate in Kotlin (or return failures as data) and rethrow `CancellationException`.
+  - `Flow` is not an `AsyncSequence`: use a callback plus a cancel handle (below), or SKIE or KMP-NativeCoroutines; the example needs neither.
+  - Types: `List` becomes `Array`, `Int` becomes `Int32`, `enum class` becomes a class (add `default:` to `switch`), generics survive only on classes, a `(T) -> Unit` callback parameter imports as a `(T) -> Void` block (checked on Kotlin/Native 2.4.21), so it returns nothing. Prefer flat data classes with `String` ids over sealed hierarchies.
   - Kotlin/Native has its own memory manager (the modern one is on by default; objects can be shared across threads but still keep UI-state updates on the main thread).
+
+**Observe a `Flow` from SwiftUI with real cancellation**
+```kotlin
+// shared/src/commonMain (stdlib and kotlinx.coroutines only)
+data class TaskItem(val id: String, val title: String, val done: Boolean)
+data class TasksUiState(val isLoading: Boolean, val tasks: List<TaskItem>, val errorMessage: String?)
+class RefreshResult(val errorMessage: String?)
+
+interface TaskRepository { val tasks: Flow<List<TaskItem>>; suspend fun refresh() }
+interface ObservationHandle { fun cancel() }
+
+class TasksFacade(private val repository: TaskRepository) {
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    fun observeTasks(onState: (TasksUiState) -> Unit): ObservationHandle {
+        val job = scope.launch {
+            repository.tasks
+                .map { TasksUiState(isLoading = false, tasks = it, errorMessage = null) }
+                .catch { emit(TasksUiState(isLoading = false, tasks = emptyList(), errorMessage = it.message ?: "Failed to load")) }
+                .collect { onState(it) }
+        }
+        return object : ObservationHandle {
+            override fun cancel() = job.cancel()
+        }
+    }
+
+    // No @Throws: only CancellationException can reach Swift; ordinary failures are returned as data.
+    suspend fun refresh(): RefreshResult =
+        try {
+            repository.refresh()
+            RefreshResult(errorMessage = null)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            RefreshResult(errorMessage = e.message ?: "Refresh failed")
+        }
+}
+```
+```swift
+import SwiftUI
+import Shared                                    // your framework baseName
+
+struct TaskRow: Identifiable, Sendable { let id: String; let title: String }
+struct TasksViewState: Sendable {
+    var isLoading = true
+    var rows: [TaskRow] = []
+    var errorMessage: String?
+    init() {}
+    init(_ s: TasksUiState) {                          // value types: copied on the callback thread
+        isLoading = s.isLoading; errorMessage = s.errorMessage
+        rows = s.tasks.map { TaskRow(id: $0.id, title: $0.title) }
+    }
+}
+
+// The facade and its handles are Kotlin objects, not Sendable. They live inside this actor and are only
+// touched here; Kotlin callbacks run on other threads and touch only Sendable values.
+actor TasksBridge {
+    private let facade: TasksFacade
+    private var handles: [UUID: ObservationHandle] = [:]
+    init(facade: sending TasksFacade) { self.facade = facade }
+
+    func observe() -> AsyncStream<TasksViewState> {
+        let id = UUID()
+        let (stream, continuation) = AsyncStream.makeStream(of: TasksViewState.self)
+        handles[id] = facade.observeTasks { @Sendable state in
+            continuation.yield(TasksViewState(state))
+        }
+        continuation.onTermination = { [weak self] _ in Task { await self?.stop(id) } }   // cancel on the actor
+        return stream
+    }
+    private func stop(_ id: UUID) { handles.removeValue(forKey: id)?.cancel() }
+
+    func refresh() async throws -> String? {                       // the error message, or nil on success
+        try await withCheckedThrowingContinuation { continuation in
+            facade.refresh { @Sendable result, error in
+                if let error { continuation.resume(throwing: error) }
+                else { continuation.resume(returning: result?.errorMessage) }
+            }
+        }
+    }
+}
+
+@MainActor @Observable
+final class TasksModel {
+    var state = TasksViewState()
+    private let bridge: TasksBridge
+    init(bridge: TasksBridge) { self.bridge = bridge }
+
+    func observe() async { for await next in await bridge.observe() { state = next } }
+    func refresh() async {
+        guard !Task.isCancelled else { return }                    // Swift task already cancelled: do not start
+        do {
+            let message = try await bridge.refresh()
+            guard !Task.isCancelled else { return }                // cancelled while Kotlin ran: leave UI state alone
+            if let message { state.errorMessage = message }
+        } catch is CancellationError {
+            // the Swift task was cancelled: not a failure
+        } catch let error as NSError where error.kotlinException is KotlinCancellationException {
+            // Kotlin cancelled the coroutine: not a failure (generated API, verified on Kotlin/Native 2.4.21)
+        } catch {
+            if !Task.isCancelled { state.errorMessage = error.localizedDescription }   // ordinary error, unless cancelled
+        }
+    }
+}
+
+struct TasksView: View {
+    let model: TasksModel                              // owned by the parent (for example in @State)
+    var body: some View {
+        List(model.state.rows) { Text($0.title) }
+            .task { await model.observe() }            // cancelled when the view disappears
+            .refreshable { await model.refresh() }
+    }
+}
+```
+- `observeTasks`: when the view disappears `.task` cancels, the loop ends, `onTermination` makes the actor call `handle.cancel()`, and `job.cancel()` stops the Kotlin collection. The explicit handle makes this work, not the interop layer; a value already in flight can still arrive.
+- Concurrency: Kotlin objects (the facade and its handles) are touched only inside `TasksBridge`, so Swift never shares them across threads. Kotlin callbacks run on other threads and touch only the `Sendable` continuation and a value-type copy; never capture the facade or a handle in one. No `@unchecked Sendable` or `nonisolated(unsafe)` is needed.
+- `refresh()`: with this completion-handler form, cancelling the Swift task does not cancel the Kotlin coroutine (observed; Kotlin documents cancellation as not propagated across the boundary, open issue KT-47610), so it runs to completion; the model therefore checks `Task.isCancelled` before starting and again once the completion arrives, and shows nothing after the Swift task is cancelled. With no `@Throws`, ordinary failures return as `RefreshResult` data and only a Kotlin `CancellationException` can arrive as an error: an `NSError` whose generated `kotlinException` is a `KotlinCancellationException` (verified on the Kotlin/Native 2.4.21 framework checked here, not a guarantee for other versions). Any other error is shown as a failure unless the Swift task was cancelled.
+- Checked against a framework built from this exact Kotlin with Kotlin/Native 2.4.21 (iOS simulator): the generated signatures, a full Swift 5 and 6 compile, and a run on the simulator (observe cancellation, refresh outcomes, cancellation mapping). Actor concurrency under ThreadSanitizer was checked against fakes only. Other Kotlin versions, devices and the Swift `async` form are unchecked: read the generated header in your build.
+
+| Xcode build failure | Cause | Fix |
+|---|---|---|
+| Gradle fails inside Xcode after an earlier build | The Gradle daemon started with User Script Sandboxing on | Turn it off (Build Settings > Build Options), then `./gradlew --stop` |
+| `embedAndSignAppleFrameworkForXcode` not found | It registers only if the iOS target declares `binaries.framework` | Declare it (section 2) |
+| Swift compiles before Kotlin, or the script is skipped | Run Script sits after *Compile Sources*, or dependency analysis skips it | Move it before *Compile Sources*; untick "Based on dependency analysis" |
+
+"Framework not found" and simulator-architecture errors are not covered by the official pages checked: read the first Xcode error and compare targets (section 2).
 - Kotlin and Swift sides: see `swift-basics` for `async/await`, `@MainActor` and `Sendable`.
 
 ### 8. Compose Multiplatform (when UI is shared)
@@ -165,6 +291,7 @@ class UserApiTest {
 | JVM-only library in `commonMain` | Fails to compile for iOS | Use a KMP library or move behind an interface |
 | Big `expect class` services | Hard to test and evolve | Interface plus injection |
 | Exposing `Flow`, generics or exceptions straight to Swift | Poor or unsafe Swift API | Wrapper, SKIE/KMP-NativeCoroutines, `@Throws`, result types |
+| Collecting a `Flow` from Swift with no cancel handle | Collection outlives the screen: leaks, work after dismissal | Cancel handle tied to `.task` (section 7) |
 | Several frameworks each embedding the Kotlin runtime | Large app, type mismatch | One umbrella framework |
 | Mismatched Kotlin, AGP, Gradle, Compose and Xcode versions | Confusing build errors | Check compatibility tables when upgrading |
 | Sharing UI by default | Non-native feel, hard accessibility | Decide per product (`ui-ux`) |
@@ -197,8 +324,8 @@ verified-for: ["android", "ios", "compose-multiplatform"]
 passes-linter: true
 compile-test: partial
 reviewed-by: "Mobile-Skills Project"
-note: "v2.0.0 replaced v1.0.0, which had invented Gradle tasks, plugin ids and a non-existent serializer registration API. Kotlin snippets in sections 3, 4 and 9 were type-checked on the JVM only (Kotlin 2.1.21 compiler, Ktor 3.6.0, kotlinx.serialization 1.8.1; the ContentNegotiation lines and expect/actual lines were excluded because those artifacts or targets were unavailable); Gradle DSL and Swift/Xcode integration were not run. Library capabilities (Room KMP, lifecycle-viewmodel KMP, Compose iOS status, AGP KMP plugin) come from established guidance and were not re-fetched; confirm against current release notes."
+note: "v2.0.0 replaced v1.0.0, which had invented Gradle tasks, plugin ids and a non-existent serializer registration API. Kotlin snippets in sections 3, 4 and 9 were type-checked on the JVM only (Kotlin 2.1.21 compiler, Ktor 3.6.0, kotlinx.serialization 1.8.1; the ContentNegotiation lines and expect/actual lines were excluded because those artifacts or targets were unavailable); Gradle DSL and Xcode integration were not run. The section 7 boundary example: the Kotlin facade was compiled with Kotlin/Native 2.4.21 into a real iOS-simulator framework (kotlinx.coroutines 1.11.0), and the Swift example was fully compiled in language modes 5 and 6 against that generated framework and run on the iOS Simulator with test-only Kotlin scenarios, confirming the generated signatures (callback is a void block, refresh has a (RefreshResult?, NSError?) completion handler), that the observation handle cancels the upstream Flow, that failures return as data, that Kotlin CancellationException arrives as an NSError (domain KotlinException, code 0) whose kotlinException is a KotlinCancellationException, and that cancelling the Swift task does not cancel the Kotlin coroutine; the actor concurrency test with 40 concurrent observers under ThreadSanitizer used fakes only; the Kotlin cancellation checks also ran on the JVM. Not checked: other Kotlin/Native versions, real devices, the Swift async form of suspend functions, SwiftUI behaviour at runtime. The interop rules and Run Script facts come from the official Kotlin pages (native-objc-interop, multiplatform-direct-integration) read 2026-12-23; the statement that cancellation is not propagated across the Swift boundary comes from the open Kotlin issue KT-47610 and was also observed; the FRAMEWORK_SEARCH_PATHS value is not documented there. Library capabilities (Room KMP, lifecycle-viewmodel KMP, Compose iOS status, AGP KMP plugin) come from established guidance and were not re-fetched; confirm against current release notes."
 
 ## Token Impact
-estimated-tokens: 4587
+estimated-tokens: 6764
 baseline-without-skill: 2200
