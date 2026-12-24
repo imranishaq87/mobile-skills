@@ -159,7 +159,7 @@ categories:
       - "mobile-delivery"
     status: "implemented"
     evidence_level: "inspected"
-    estimated_tokens: 4587
+    estimated_tokens: 6764
 
   - id: "android-fundamentals"
     name: "Android Fundamentals"
