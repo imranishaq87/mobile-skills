@@ -181,6 +181,8 @@ skills:
       - "share networking"
       - "share business logic"
       - "code between android and ios"
+      - "shared kotlin"
+      - "share kotlin"
     cross_references:
       - "kotlin-basics"
       - "android-fundamentals"
@@ -343,6 +345,12 @@ skills:
       - "hangs"
       - "battery"
       - "energy"
+      - "launch time"
+      - "cold start"
+      - "slow launch"
+      - "slow startup"
+      - "seconds to launch"
+      - "slow to launch"
     cross_references:
       - "fundamentals"
       - "android-fundamentals"
@@ -419,6 +427,9 @@ skills:
       - "color scheme"
       - "palette"
       - "component library"
+      - "color token"
+      - "colour token"
+      - "spacing token"
     cross_references:
       - "ui-ux"
       - "android-fundamentals"
@@ -469,6 +480,7 @@ skills:
       - "upload key"
       - "release build"
       - "version code"
+      - "build number"
     cross_references:
       - "fundamentals"
       - "android-fundamentals"

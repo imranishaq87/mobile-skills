@@ -162,6 +162,11 @@ def _classify_signal(signal_term):
         'share code', 'shared code', 'shared module', 'code between android and ios',
         'offline sync', 'conflict resolution', 'gradle build', 'upload key', 'release build',
         'google play', 'internal testing', 'flaky', 'battery',
+        # phrasing variants of the same activities: qualified shared code, colour/spacing tokens,
+        # launch-time complaints, and Android version codes / build numbers
+        'shared kotlin', 'share kotlin', 'color token', 'colour token', 'spacing token',
+        'launch time', 'cold start', 'slow launch', 'slow startup', 'seconds to launch', 'slow to launch',
+        'version code', 'versioncode', 'build number',
     }
     platform_keywords = {
         'android', 'ios', 'swift', 'kotlin',
