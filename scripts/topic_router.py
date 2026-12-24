@@ -255,6 +255,10 @@ def _signal_present(signal, normalized_task):
 # this distribution, or quarantined), so these queries must not be routed to an unrelated skill by an incidental word. Only unambiguous security terms
 # are listed. Words that are also ordinary engineering plumbing ("authentication interceptor", "OAuth
 # login screen") are deliberately NOT listed, so those tasks still route by their engineering words.
+# Boundary: the guard cannot tell "encrypt the shared Kotlin database" (security task in a named engineering context) from
+# "fix the SSL handshake failure in the Gradle build" (build fault); both are routed as mixed, to the skill for the
+# engineering context. That skill gives structure, never security guidance. Telling the two apart needs sentence
+# parsing, which a keyword router does not do.
 # A request with these words that also matches engineering signals (see _has_engineering_evidence), for example
 # "fix SSL handshake failure in CI Gradle build", is a mixed request and is routed normally.
 _SECURITY_RE = re.compile(

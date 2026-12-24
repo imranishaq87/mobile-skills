@@ -656,6 +656,21 @@
    "q": "encrypt secrets and keychain access for my API client",
    "expect": null,
    "why": "pure security request stays blocked"
+  },
+  {
+   "q": "encrypt the shared Kotlin code database",
+   "expect": "kmp-shared-core",
+   "why": "mixed by design: \"shared Kotlin\" is the subject, so the KMP skill is the right engineering context (module structure, shared persistence); it carries no encryption guidance, and the security part still needs a qualified reviewer"
+  },
+  {
+   "q": "add encryption support to the shared Kotlin module",
+   "expect": "kmp-shared-core",
+   "why": "mixed by design: \"shared Kotlin\" is the subject, so the KMP skill is the right engineering context (module structure, shared persistence); it carries no encryption guidance, and the security part still needs a qualified reviewer"
+  },
+  {
+   "q": "implement a design token system for Compose",
+   "expect": "design-systems",
+   "why": "no security terms: the guard is not involved; design token outranks compose"
   }
  ]
 }
