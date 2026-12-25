@@ -56,6 +56,7 @@ Structure decisions (MVVM vs MVI, modularisation, DI scopes, offline-first sync,
 - Add a regression test with every bug fix, and see it fail before the fix; take expected values from independent facts, not from the code under test. Track coverage of changed code rather than chasing a global percentage.
 - Device coverage: a few real devices (a low-end one, a small screen, a tablet or foldable if supported, oldest supported OS) plus emulators or simulators in CI.
 - Accessibility checks are part of testing (scanner tools, screen reader pass); see `ui-ux`.
+- Recipes and gotchas behind these points (runTest and Turbine, Swift Testing, Compose and XCUITest, Room and WorkManager, flaky triage, CI test tiers, characterization tests): `mobile-testing`.
 
 ### 4. Debugging Workflow
 1. **Reproduce** with exact device, OS version, app version, build type, data and network. Add logging only if you cannot reproduce.
@@ -160,6 +161,7 @@ Related: testing principles in section 3 above; `android-fundamentals` section 1
 - **kotlin / swift**: language details -> `kotlin-basics` / `swift-basics`
 - **ui**: UI patterns, accessibility, adaptive layout -> `ui-ux`; **polish and visual craft** -> `ui-pro-max`
 - **understanding an inherited or unfamiliar app** (yours or authorised): architecture and dependency discovery, binary and runtime inspection of your own builds, migration planning -> `reverse-engineering`
+- **writing, fixing or organising tests** (Turbine, Swift Testing, Compose and XCUITest, flaky triage, test CI) -> `mobile-testing`
 - **performance**: profiling, startup, memory, jank -> `performance`
 
 ## References
@@ -181,5 +183,5 @@ note: "v2.0.0 replaced v1.0.0. Process guidance only; no code to compile. Tool n
 enrichment-note: "enrichment 2026-12 (re-verified): Android vitals thresholds and definitions (vitals, ANR and crash pages), ANR timings and ApplicationExitInfo reasons; Apple crash-report, symbolication, jetsam and MetricKit pages read in a browser, including the MXMetricManager deprecation and the MetricManager replacement. Thresholds and the MetricKit transition change over time: re-check."
 
 ## Token Impact
-estimated-tokens: 5908
+estimated-tokens: 5990
 baseline-without-skill: 1800

@@ -34,11 +34,10 @@ categories:
       - "release"
       - "pull request"
       - "flaky"
-      - "unit test"
-      - "ui test"
       - "existing project"
       - "existing app"
       - "existing codebase"
+      - "ui test"
       - "run the tests"
       - "run tests"
     cross_references:
@@ -52,9 +51,10 @@ categories:
       - "mobile-delivery"
       - "reverse-engineering"
       - "ui-pro-max"
+      - "mobile-testing"
     status: "implemented"
     evidence_level: "inspected"
-    estimated_tokens: 5908
+    estimated_tokens: 5990
 
   - id: "ui-ux"
     name: "UI/UX Engineering"
@@ -195,9 +195,10 @@ categories:
       - "performance"
       - "mobile-architecture"
       - "mobile-delivery"
+      - "mobile-testing"
     status: "implemented"
     evidence_level: "inspected"
-    estimated_tokens: 6226
+    estimated_tokens: 6254
 
   - id: "swift-basics"
     name: "Swift Basics for Mobile"
@@ -255,9 +256,10 @@ categories:
       - "performance"
       - "mobile-architecture"
       - "mobile-delivery"
+      - "mobile-testing"
     status: "implemented"
     evidence_level: "inspected"
-    estimated_tokens: 4816
+    estimated_tokens: 4842
 
   - id: "performance"
     name: "Performance Profiling Basics"
@@ -476,6 +478,74 @@ categories:
     evidence_level: "inspected"
     estimated_tokens: 6470
 
+  - id: "mobile-testing"
+    name: "Mobile Testing"
+    description: "Write, fix and organise tests for mobile apps: choosing the test layer, fakes and seams, coroutine and Flow tests (runTest, Turbine), Swift Testing and XCTest, Compose and XCUITest UI tests, Room, SwiftData, WorkManager and network tests, KMP commonTest, screenshot tests, flaky-test triage, CI test tiers and reports, characterization tests for legacy code"
+    skill_path: "skills/mobile-testing/SKILL.md"
+    discovery_signals:
+      - "mobile testing"
+      - "unit test"
+      - "write a test"
+      - "write tests"
+      - "write a unit test"
+      - "create tests"
+      - "add tests"
+      - "test this"
+      - "tests for"
+      - "help me test"
+      - "how should i test"
+      - "how do i test"
+      - "testing a"
+      - "test strategy"
+      - "test double"
+      - "test doubles"
+      - "fake repository"
+      - "runtest"
+      - "turbine"
+      - "testdispatcher"
+      - "compose ui test"
+      - "compose test"
+      - "createcomposerule"
+      - "xcuitest"
+      - "xctest"
+      - "swift testing"
+      - "snapshot test"
+      - "screenshot test"
+      - "paparazzi"
+      - "roborazzi"
+      - "flaky test"
+      - "test plan"
+      - "xcresult"
+      - "characterization test"
+      - "golden master"
+      - "migration test"
+      - "robolectric"
+      - "espresso"
+      - "idling resource"
+      - "parameterized test"
+      - "mockengine"
+      - "test coverage"
+      - "hilt testing"
+      - "ui testing"
+      - "unit testing"
+      - "instrumented test"
+      - "managed device"
+    cross_references:
+      - "fundamentals"
+      - "android-fundamentals"
+      - "ios-fundamentals"
+      - "kmp-shared-core"
+      - "kotlin-basics"
+      - "swift-basics"
+      - "mobile-architecture"
+      - "ui-ux"
+      - "performance"
+      - "mobile-delivery"
+      - "reverse-engineering"
+    status: "implemented"
+    evidence_level: "inspected"
+    estimated_tokens: 6445
+
 # Planned future categories (not yet implemented)
 # Note (2026-12-22): architecture and ci-cd are now implemented as `mobile-architecture` and `mobile-delivery`; qa-testing and data-persistence stay covered inside existing skills (fundamentals sections 3-4; android-fundamentals section 4; ios-fundamentals section 4). Keep them as separate categories only if a skill outgrows its size budget.
 planned_categories:
@@ -507,24 +577,25 @@ planned_categories:
 # Cross-category relationship map (for Topic Router resolution)
 # Each entry: source_category -> [target_categories]
 relationships:
-  fundamentals: ["android-fundamentals", "ios-fundamentals", "kmp-shared-core", "kotlin-basics", "ui-ux", "performance", "mobile-architecture", "mobile-delivery", "ui-pro-max", "reverse-engineering"]
+  fundamentals: ["android-fundamentals", "ios-fundamentals", "kmp-shared-core", "kotlin-basics", "ui-ux", "performance", "mobile-architecture", "mobile-delivery", "ui-pro-max", "reverse-engineering", "mobile-testing"]
   ui-ux: ["android-fundamentals", "ios-fundamentals", "kmp-shared-core", "performance", "design-systems", "ui-pro-max"]
   kotlin-basics: ["fundamentals", "kmp-shared-core", "android-fundamentals", "performance"]
   kmp-shared-core: ["kotlin-basics", "android-fundamentals", "ios-fundamentals", "fundamentals", "mobile-architecture", "mobile-delivery"]
-  android-fundamentals: ["kotlin-basics", "fundamentals", "kmp-shared-core", "ui-ux", "performance", "mobile-architecture", "mobile-delivery"]
+  android-fundamentals: ["kotlin-basics", "fundamentals", "kmp-shared-core", "ui-ux", "performance", "mobile-architecture", "mobile-delivery", "mobile-testing"]
   swift-basics: ["fundamentals", "ios-fundamentals", "kmp-shared-core"]
-  ios-fundamentals: ["swift-basics", "fundamentals", "kmp-shared-core", "ui-ux", "performance", "mobile-architecture", "mobile-delivery"]
+  ios-fundamentals: ["swift-basics", "fundamentals", "kmp-shared-core", "ui-ux", "performance", "mobile-architecture", "mobile-delivery", "mobile-testing"]
   performance: ["fundamentals", "android-fundamentals", "ios-fundamentals", "ui-ux", "kmp-shared-core"]
   mobile-delivery: ["fundamentals", "android-fundamentals", "ios-fundamentals", "kmp-shared-core", "performance", "mobile-architecture"]
   design-systems: ["ui-ux", "android-fundamentals", "ios-fundamentals", "kmp-shared-core", "performance"]
   mobile-architecture: ["fundamentals", "android-fundamentals", "ios-fundamentals", "kmp-shared-core", "kotlin-basics", "swift-basics", "ui-ux"]
   ui-pro-max: ["ui-ux", "design-systems", "android-fundamentals", "ios-fundamentals", "kmp-shared-core", "performance"]
   reverse-engineering: ["fundamentals", "android-fundamentals", "ios-fundamentals", "kmp-shared-core", "mobile-architecture", "performance", "mobile-delivery", "design-systems"]
+  mobile-testing: ["fundamentals", "android-fundamentals", "ios-fundamentals", "kmp-shared-core", "kotlin-basics", "swift-basics", "mobile-architecture", "ui-ux", "performance", "mobile-delivery", "reverse-engineering"]
 
 # Metadata for agent consumption
 metadata:
-  total_categories: 13
-  implemented_categories: 13
+  total_categories: 14
+  implemented_categories: 14
   planned_categories: 2
   default_loading_strategy: "root + primary_skill_only"
   token_budget_estimate:

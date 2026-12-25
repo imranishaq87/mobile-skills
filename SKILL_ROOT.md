@@ -19,7 +19,7 @@ Mobile-Skills is a curated, modular collection of specialist skills for AI codin
 4. **Engineering Workflows** — Measurable quality gates, independent review, token measurement, release process
 5. **Agent Integration** — Portable SKILL.md format with Codex (AGENTS.md), Claude Code (CLAUDE.md), and Cursor (.cursor/rules/) adapters
 
-## Thirteen Skills
+## Fourteen Skills
 
 | # | Skill | Path | Core Focus |
 |---|-------|------|------------|
@@ -36,6 +36,7 @@ Mobile-Skills is a curated, modular collection of specialist skills for AI codin
 | 11 | Mobile Delivery | `skills/mobile-delivery/SKILL.md` | Gradle speed, signing, R8, Play releases; Xcode archive/export, certificates, TestFlight, App Store, XCFrameworks; CI/CD |
 | 12 | UI Pro Max | `skills/ui-pro-max/SKILL.md` | Polish pass after a screen works: visual hierarchy, spacing and type rhythm, Material 3 and HIG conventions, haptics, gestures, motion, adaptive layouts, review checklist |
 | 13 | Reverse Engineering | `skills/reverse-engineering/SKILL.md` | Authorised analysis of inherited or unfamiliar apps: scope and boundaries, architecture and dependency discovery, Android and iOS inspection, symbolication, migration planning |
+| 14 | Mobile Testing | `skills/mobile-testing/SKILL.md` | Test layer choice, fakes and seams, runTest and Turbine, Swift Testing and XCTest, Compose and XCUITest, Room/WorkManager/SwiftData/network tests, KMP commonTest, screenshot tests, flaky-test triage, CI test tiers, characterization tests |
 
 ## How to Discover Relevant Knowledge
 
@@ -58,6 +59,7 @@ Match your task to a category using the **Topic Router** signals below:
 | `design token` / `design system` / `theming` / `typography` / `figma` | Design systems | `design-systems` |
 | `visual hierarchy` / `polish` / `liquid glass` / `haptic feedback` | UI polish | `ui-pro-max` |
 | `reverse engineering` / `unfamiliar app` / `inherited app` / `apkanalyzer` / `retrace` | Understanding existing apps (own or authorised) | `reverse-engineering` |
+| `unit test` / `help me test` / `turbine` / `runtest` / `swift testing` / `xcuitest` / `compose ui test` / `flaky test` / `snapshot test` / `characterization test` | Writing and fixing tests, test CI | `mobile-testing` |
 | `signing` / `r8` / `xcodebuild` / `fastlane` / `provisioning` / `github actions` / `staged rollout` | Build, signing, release, CI/CD | `mobile-delivery` |
 
 ### 3. Load the Primary Skill Only
@@ -140,7 +142,7 @@ When implemented, it will:
 
 | Approach | Estimated Tokens |
 |----------|-----------------|
-| Load all 13 usable skills + root | ~72,560 |
+| Load all 14 usable skills + root | ~79,141 |
 | Load root + 1 primary skill | ~6,886 |
 | Load root + primary + 1 sub-skill | ~11,138 |
 | Load root + primary + references | same as root + primary (references are external links) |

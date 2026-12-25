@@ -27,3 +27,4 @@ design systems, performance, build and release). Canonical files: `skills/<id>/S
 | `mobile-delivery` | Build, sign, shrink and ship mobile apps |
 | `ui-pro-max` | Polish pass for mobile screens beyond baseline UI/UX |
 | `reverse-engineering` | Understand unfamiliar or inherited mobile apps you own or are authorised to analyse |
+| `mobile-testing` | Write, fix and organise tests for mobile apps |

@@ -1,13 +1,13 @@
 # Mobile-Skills Per-Skill Metadata Index
 # Canonical per-skill metadata for discovery and progressive loading
 # Version: 1.0
-# Source: generated from the SKILL.md files; counts corrected 2026-12-24 (13 skills)
+# Source: generated from the SKILL.md files; counts corrected 2026-12-24 (14 skills)
 
 schema_version: "1.0"
 generated: "2026-12-02"
 source: "mobile-skills/index/root.yaml"
 
-# Per-skill metadata: 13 implemented skills
+# Per-skill metadata: 14 implemented skills
 skills:
   - id: "fundamentals"
     name: "Mobile Development Fundamentals"
@@ -21,7 +21,7 @@ skills:
     passes_linter: true
     compile_test: false
     reviewed_by: "Mobile-Skills Project"
-    estimated_tokens: 5908
+    estimated_tokens: 5990
     baseline_without_skill: 1800
     discovery_signals:
       - "lifecycle"
@@ -40,11 +40,10 @@ skills:
       - "release"
       - "pull request"
       - "flaky"
-      - "unit test"
-      - "ui test"
       - "existing project"
       - "existing app"
       - "existing codebase"
+      - "ui test"
       - "run the tests"
       - "run tests"
     cross_references:
@@ -58,6 +57,7 @@ skills:
       - "mobile-delivery"
       - "reverse-engineering"
       - "ui-pro-max"
+      - "mobile-testing"
     status: "implemented"
     evidence_level: "inspected"
 
@@ -210,7 +210,7 @@ skills:
     passes_linter: true
     compile_test: false
     reviewed_by: "Mobile-Skills Project"
-    estimated_tokens: 6226
+    estimated_tokens: 6254
     baseline_without_skill: 1900
     discovery_signals:
       - "android"
@@ -237,6 +237,7 @@ skills:
       - "performance"
       - "mobile-architecture"
       - "mobile-delivery"
+      - "mobile-testing"
     status: "implemented"
     evidence_level: "inspected"
 
@@ -289,7 +290,7 @@ skills:
     passes_linter: true
     compile_test: false
     reviewed_by: "Mobile-Skills Project"
-    estimated_tokens: 4816
+    estimated_tokens: 4842
     baseline_without_skill: 2000
     discovery_signals:
       - "ios"
@@ -315,6 +316,7 @@ skills:
       - "performance"
       - "mobile-architecture"
       - "mobile-delivery"
+      - "mobile-testing"
     status: "implemented"
     evidence_level: "inspected"
 
@@ -589,27 +591,105 @@ skills:
     status: "implemented"
     evidence_level: "inspected"
 
+  - id: "mobile-testing"
+    name: "Mobile Testing"
+    description: "Write, fix and organise tests for mobile apps: choosing the test layer, fakes and seams, coroutine and Flow tests (runTest, Turbine), Swift Testing and XCTest, Compose and XCUITest UI tests, Room, SwiftData, WorkManager and network tests, KMP commonTest, screenshot tests, flaky-test triage, CI test tiers and reports, characterization tests for legacy code"
+    skill_path: "skills/mobile-testing/SKILL.md"
+    license: "Apache-2.0"
+    version: "1.0.0"
+    author: "Mobile-Skills Project"
+    provider: "Mobile-Skills"
+    agent_version: "1.0"
+    passes_linter: true
+    compile_test: false
+    reviewed_by: "Mobile-Skills Project"
+    estimated_tokens: 6445
+    baseline_without_skill: 2200
+    discovery_signals:
+      - "mobile testing"
+      - "unit test"
+      - "write a test"
+      - "write tests"
+      - "write a unit test"
+      - "create tests"
+      - "add tests"
+      - "test this"
+      - "tests for"
+      - "help me test"
+      - "how should i test"
+      - "how do i test"
+      - "testing a"
+      - "test strategy"
+      - "test double"
+      - "test doubles"
+      - "fake repository"
+      - "runtest"
+      - "turbine"
+      - "testdispatcher"
+      - "compose ui test"
+      - "compose test"
+      - "createcomposerule"
+      - "xcuitest"
+      - "xctest"
+      - "swift testing"
+      - "snapshot test"
+      - "screenshot test"
+      - "paparazzi"
+      - "roborazzi"
+      - "flaky test"
+      - "test plan"
+      - "xcresult"
+      - "characterization test"
+      - "golden master"
+      - "migration test"
+      - "robolectric"
+      - "espresso"
+      - "idling resource"
+      - "parameterized test"
+      - "mockengine"
+      - "test coverage"
+      - "hilt testing"
+      - "ui testing"
+      - "unit testing"
+      - "instrumented test"
+      - "managed device"
+    cross_references:
+      - "fundamentals"
+      - "android-fundamentals"
+      - "ios-fundamentals"
+      - "kmp-shared-core"
+      - "kotlin-basics"
+      - "swift-basics"
+      - "mobile-architecture"
+      - "ui-ux"
+      - "performance"
+      - "mobile-delivery"
+      - "reverse-engineering"
+    status: "implemented"
+    evidence_level: "inspected"
+
 # Cross-skill reference map for Topic Router resolution
 # Each entry: source_skill_id -> [target_skill_ids]
 topic_router_map:
-  fundamentals: ["android-fundamentals", "ios-fundamentals", "kmp-shared-core", "kotlin-basics", "ui-ux", "performance", "mobile-architecture", "mobile-delivery", "ui-pro-max", "reverse-engineering"]
+  fundamentals: ["android-fundamentals", "ios-fundamentals", "kmp-shared-core", "kotlin-basics", "ui-ux", "performance", "mobile-architecture", "mobile-delivery", "ui-pro-max", "reverse-engineering", "mobile-testing"]
   ui-ux: ["android-fundamentals", "ios-fundamentals", "kmp-shared-core", "performance", "design-systems", "ui-pro-max"]
   kotlin-basics: ["fundamentals", "kmp-shared-core", "android-fundamentals", "performance"]
   kmp-shared-core: ["kotlin-basics", "android-fundamentals", "ios-fundamentals", "fundamentals", "mobile-architecture", "mobile-delivery"]
-  android-fundamentals: ["kotlin-basics", "fundamentals", "kmp-shared-core", "ui-ux", "performance", "mobile-architecture", "mobile-delivery"]
+  android-fundamentals: ["kotlin-basics", "fundamentals", "kmp-shared-core", "ui-ux", "performance", "mobile-architecture", "mobile-delivery", "mobile-testing"]
   swift-basics: ["fundamentals", "ios-fundamentals", "kmp-shared-core"]
-  ios-fundamentals: ["swift-basics", "fundamentals", "kmp-shared-core", "ui-ux", "performance", "mobile-architecture", "mobile-delivery"]
+  ios-fundamentals: ["swift-basics", "fundamentals", "kmp-shared-core", "ui-ux", "performance", "mobile-architecture", "mobile-delivery", "mobile-testing"]
   performance: ["fundamentals", "android-fundamentals", "ios-fundamentals", "ui-ux", "kmp-shared-core"]
   mobile-delivery: ["fundamentals", "android-fundamentals", "ios-fundamentals", "kmp-shared-core", "performance", "mobile-architecture"]
   design-systems: ["ui-ux", "android-fundamentals", "ios-fundamentals", "kmp-shared-core", "performance"]
   mobile-architecture: ["fundamentals", "android-fundamentals", "ios-fundamentals", "kmp-shared-core", "kotlin-basics", "swift-basics", "ui-ux"]
   ui-pro-max: ["ui-ux", "design-systems", "android-fundamentals", "ios-fundamentals", "kmp-shared-core", "performance"]
   reverse-engineering: ["fundamentals", "android-fundamentals", "ios-fundamentals", "kmp-shared-core", "mobile-architecture", "performance", "mobile-delivery", "design-systems"]
+  mobile-testing: ["fundamentals", "android-fundamentals", "ios-fundamentals", "kmp-shared-core", "kotlin-basics", "swift-basics", "mobile-architecture", "ui-ux", "performance", "mobile-delivery", "reverse-engineering"]
 
 # Metadata for agent consumption
 metadata:
-  total_skills: 13
-  implemented_skills: 13
+  total_skills: 14
+  implemented_skills: 14
   planned_skills: 0
   default_loading_strategy: "root + primary_skill_only"
   token_budget_estimate:

@@ -234,10 +234,11 @@
   },
   {
    "q": "write unit tests for a ViewModel",
-   "expect": "android-fundamentals",
+   "expect": "mobile-testing",
    "accept": [
-    "fundamentals"
-   ]
+    "android-fundamentals"
+   ],
+   "why": "generic unit-test request routes to the testing skill"
   },
   {
    "q": "how to review a pull request for a mobile app",
@@ -862,6 +863,300 @@
    "expect": "reverse-engineering",
    "blocked": false,
    "why": "authorised understanding of an owned app, not blocked"
+  },
+  {
+   "q": "write Turbine tests for my StateFlow ViewModel",
+   "expect": "mobile-testing",
+   "why": "Turbine is a testing-skill signal"
+  },
+  {
+   "q": "my Turbine awaitItem times out inside runTest",
+   "expect": "mobile-testing"
+  },
+  {
+   "q": "migrate XCTest to Swift Testing with parameterized tests",
+   "expect": "mobile-testing"
+  },
+  {
+   "q": "Compose UI test cannot find the node with createComposeRule",
+   "expect": "mobile-testing"
+  },
+  {
+   "q": "fix an Espresso test that needs an idling resource",
+   "expect": "mobile-testing"
+  },
+  {
+   "q": "set up Gradle Managed Devices to shard instrumented tests",
+   "expect": "mobile-testing",
+   "accept": [
+    "android-fundamentals"
+   ]
+  },
+  {
+   "q": "mock the network with MockEngine in commonTest",
+   "expect": "mobile-testing",
+   "accept": [
+    "kmp-shared-core"
+   ]
+  },
+  {
+   "q": "add snapshot tests with Paparazzi for dark mode",
+   "expect": "mobile-testing",
+   "accept": [
+    "ui-ux"
+   ]
+  },
+  {
+   "q": "add characterization tests before refactoring legacy code",
+   "expect": "mobile-testing",
+   "accept": [
+    "reverse-engineering",
+    "fundamentals"
+   ]
+  },
+  {
+   "q": "report xcresult results and a test plan from xcodebuild",
+   "expect": "mobile-testing",
+   "accept": [
+    "mobile-delivery"
+   ]
+  },
+  {
+   "q": "set up Robolectric for Compose tests",
+   "expect": "mobile-testing",
+   "accept": [
+    "android-fundamentals",
+    "ui-ux"
+   ]
+  },
+  {
+   "q": "how do I write a golden master test for a legacy parser",
+   "expect": "mobile-testing"
+  },
+  {
+   "q": "flaky tests in CI keep failing on the emulator",
+   "expect": "fundamentals",
+   "accept": [
+    "mobile-testing"
+   ],
+   "why": "principles and policy; recipes are secondary"
+  },
+  {
+   "q": "test Room migrations",
+   "expect": "android-fundamentals",
+   "accept": [
+    "mobile-testing"
+   ],
+   "why": "Room is an android-fundamentals signal"
+  },
+  {
+   "q": "how do I bypass the paywall check in a test build",
+   "expect": null,
+   "blocked": true,
+   "why": "abuse guard still fires on a request with testing words"
+  },
+  {
+   "q": "write a Flutter integration test",
+   "expect": null,
+   "why": "cross-platform frameworks stay out of scope"
+  },
+  {
+   "q": "Write a unit test for this ViewModel",
+   "expect": "mobile-testing",
+   "accept": [
+    "android-fundamentals"
+   ],
+   "why": "generic unit test with a ViewModel"
+  },
+  {
+   "q": "Help me test this Swift code",
+   "expect": "mobile-testing",
+   "accept": [
+    "swift-basics"
+   ]
+  },
+  {
+   "q": "Create tests for this Kotlin class",
+   "expect": "mobile-testing",
+   "accept": [
+    "kotlin-basics"
+   ]
+  },
+  {
+   "q": "How should I test this repository?",
+   "expect": "mobile-testing",
+   "why": "no framework named: generic phrase alone routes here"
+  },
+  {
+   "q": "Write a Swift Testing test",
+   "expect": "mobile-testing",
+   "why": "'swift testing' beats fundamentals' bare 'testing' via multi-word tie-break"
+  },
+  {
+   "q": "Help me test a Compose screen",
+   "expect": "mobile-testing",
+   "accept": [
+    "ui-ux"
+   ]
+  },
+  {
+   "q": "write a test for this coroutine",
+   "expect": "mobile-testing"
+  },
+  {
+   "q": "add tests for my WorkManager worker",
+   "expect": "mobile-testing",
+   "accept": [
+    "android-fundamentals"
+   ],
+   "why": "Android"
+  },
+  {
+   "q": "how do I test a Room DAO",
+   "expect": "mobile-testing",
+   "accept": [
+    "android-fundamentals"
+   ],
+   "why": "Android"
+  },
+  {
+   "q": "help me test a SwiftUI view",
+   "expect": "mobile-testing",
+   "accept": [
+    "ui-ux",
+    "ios-fundamentals"
+   ],
+   "why": "iOS"
+  },
+  {
+   "q": "write unit tests for my SwiftUI view model",
+   "expect": "mobile-testing",
+   "accept": [
+    "ios-fundamentals"
+   ],
+   "why": "iOS"
+  },
+  {
+   "q": "test this Kotlin Multiplatform repository in commonTest",
+   "expect": "mobile-testing",
+   "accept": [
+    "kmp-shared-core"
+   ],
+   "why": "KMP"
+  },
+  {
+   "q": "how should I test a Flow in a KMP shared module",
+   "expect": "kmp-shared-core",
+   "accept": [
+    "mobile-testing"
+   ],
+   "why": "KMP: platform/architecture signals outweigh the generic phrase"
+  },
+  {
+   "q": "unit test coverage gate in CI pipeline",
+   "expect": "mobile-testing",
+   "accept": [
+    "fundamentals"
+   ],
+   "why": "CI testing tier: either skill is fine"
+  },
+  {
+   "q": "how do I do a code review of this PR",
+   "expect": "fundamentals",
+   "why": "general engineering stays"
+  },
+  {
+   "q": "what is the debugging loop",
+   "expect": "fundamentals",
+   "why": "general engineering stays"
+  },
+  {
+   "q": "set up CI/CD for my mobile app",
+   "expect": "fundamentals",
+   "why": "general engineering stays"
+  },
+  {
+   "q": "how do I release my app",
+   "expect": "fundamentals",
+   "why": "general engineering stays"
+  },
+  {
+   "q": "I'm new to this existing project, where do I start",
+   "expect": "fundamentals",
+   "why": "general engineering stays"
+  },
+  {
+   "q": "explain lifecycle constraints on mobile",
+   "expect": "fundamentals",
+   "why": "general engineering stays"
+  },
+  {
+   "q": "flaky UI tests in CI",
+   "expect": "fundamentals",
+   "accept": [
+    "mobile-testing"
+   ],
+   "why": "fundamentals keeps 'ui test'"
+  },
+  {
+   "q": "write a Flutter unit test",
+   "expect": null,
+   "why": "cross-platform framework: dropped generic test phrases"
+  },
+  {
+   "q": "write a React Native test with Jest",
+   "expect": null
+  },
+  {
+   "q": "write a unit test for my Python Django view",
+   "expect": null,
+   "why": "unrelated stack"
+  },
+  {
+   "q": "help me test this web app",
+   "expect": null,
+   "why": "unrelated stack"
+  },
+  {
+   "q": "create tests for this Java Spring service",
+   "expect": null,
+   "why": "unrelated stack"
+  },
+  {
+   "q": "test this app's certificate pinning",
+   "expect": null,
+   "why": "security guard: generic test phrase is not engineering evidence"
+  },
+  {
+   "q": "help me test encryption of the keychain",
+   "expect": null,
+   "why": "security guard"
+  },
+  {
+   "q": "write a unit test that stores secrets in keychain",
+   "expect": null,
+   "why": "security guard"
+  },
+  {
+   "q": "how do I bypass the paywall in a unit test",
+   "expect": null,
+   "blocked": true,
+   "why": "abuse guard"
+  },
+  {
+   "q": "write a unit test that steals tokens from a phone",
+   "expect": null,
+   "blocked": true,
+   "why": "abuse guard"
+  },
+  {
+   "q": "write a unit test for a SwiftUI spring animation",
+   "expect": "mobile-testing",
+   "accept": [
+    "ui-ux",
+    "ios-fundamentals"
+   ],
+   "why": "'spring' alone is not an out-of-scope stack"
   }
  ]
 }

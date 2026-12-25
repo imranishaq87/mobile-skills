@@ -172,6 +172,13 @@ def _classify_signal(signal_term):
         'less generic', 'look better', 'reverse engineering', 'reverse engineer', 'apkanalyzer',
         'retrace', 'deobfuscate', 'symbolicate', 'migration planning', 'architecture discovery',
         'dependency inventory', 'unfamiliar codebase',
+        # activity signals of mobile-testing
+        'mobile testing', 'test strategy',
+        'unit test', 'write a test', 'write tests', 'write a unit test', 'create tests', 'add tests',
+        'test this', 'tests for', 'help me test', 'how should i test', 'how do i test', 'testing a', 'test double', 'runtest', 'turbine', 'compose ui test', 'xcuitest',
+        'swift testing', 'snapshot test', 'screenshot test', 'flaky test', 'characterization test', 'golden master',
+        'parameterized test', 'migration test', 'mockengine', 'idling resource', 'test plan', 'xcresult',
+        'robolectric', 'espresso', 'instrumented test', 'managed device',
     }
     platform_keywords = {
         'android', 'ios', 'swift', 'kotlin',
@@ -297,6 +304,23 @@ _ABUSE_RE = re.compile(
     r')(?![a-z0-9])')
 
 
+# Generic test-request phrases ("write a unit test", "help me test"). They route a testing request with no named
+# framework to mobile-testing, so they are weak evidence: they never unlock a security-flavoured request
+# (see _has_engineering_evidence) and they are dropped when the task names a stack outside this collection.
+TEST_INTENT_SIGNALS = {
+    'unit test', 'write a test', 'write tests', 'write a unit test', 'create tests', 'add tests',
+    'test this', 'tests for', 'help me test', 'how should i test', 'how do i test', 'testing a',
+}
+_OUT_OF_SCOPE_RE = re.compile(
+    r'(?<![a-z0-9])(?:flutter|dart|react native|expo|xamarin|maui|ionic|cordova|unity|unreal|django|flask|python|'
+    r'rails|ruby|php|laravel|java spring|spring boot|node js|nodejs|angular|vue|reactjs|web app|website|'
+    r'dotnet|asp net|golang|rust|c\+\+)(?![a-z0-9])')
+
+
+def _out_of_scope_stack(task_description):
+    return _OUT_OF_SCOPE_RE.search(_normalise(task_description)) is not None
+
+
 def _abuse_intent(task_description):
     return _ABUSE_RE.search(_normalise(task_description)) is not None
 
@@ -320,7 +344,7 @@ def _has_engineering_evidence(skill_scores, security_terms=0):
     distinct security terms, so security-dominant wording is not unlocked by one incidental signal.
     """
     weights = _get_signal_weights()
-    seen = {sig for v in skill_scores.values() for sig in v['matched_signals']}
+    seen = {sig for v in skill_scores.values() for sig in v['matched_signals'] if sig.lower() not in TEST_INTENT_SIGNALS}
     # Security-dominant guard: the engineering signals must outweigh the security wording, otherwise one
     # incidental engineering word ("spacing token", "compose") would unlock a request that is about security
     # ("store the spacing token secrets in keychain": 2 security terms, one activity signal worth 2).
@@ -412,6 +436,7 @@ def rank_skills(skill_scores, top_n=3):
         -x[1]['score'],           # 1. Higher total weight wins
         -x[1]['_activity_count'], # 2. More activity signals wins
         x[1]['_platform_count'],  # 3. Fewer platform signals wins
+        -sum(len(s.split()) for s in x[1]['matched_signals']),  # 3b. More specific (multi-word) signals win
         x[0]                      # 4. Lexicographic tiebreaker
     ))
     return ranked[:top_n]
@@ -474,6 +499,8 @@ def discover_skills(task_description, metadata_path=None, top_n=3):
     # 4. Match task description against weighted signals
     # The guard applies only while no usable security skill is registered (absent, or quarantined).
     security_usable = 'security' in skill_map and 'security' not in quarantined
+    if _out_of_scope_stack(task_description):
+        signals_to_skills = {s: v for s, v in signals_to_skills.items() if s.lower() not in TEST_INTENT_SIGNALS}
     skill_scores = match_signals(task_description, signals_to_skills)
     if _abuse_intent(task_description):
         skill_scores = {}                # abuse request: no skill, whatever engineering words it contains
