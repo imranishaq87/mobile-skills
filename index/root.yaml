@@ -290,7 +290,7 @@ categories:
       - "kmp-shared-core"
     status: "implemented"
     evidence_level: "inspected"
-    estimated_tokens: 3404
+    estimated_tokens: 6504
 
   - id: "mobile-architecture"
     name: "Mobile Architecture"
