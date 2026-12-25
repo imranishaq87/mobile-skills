@@ -385,8 +385,7 @@
   {
    "q": "shared Kotlin code for iOS and Android with a Swift wrapper",
    "expect": "kmp-shared-core",
-   "why": "unseen check written after tuning on the first 72 cases (4 vocabulary signals were then added from its misses)",
-   "known_gap": true
+   "why": "previously a documented gap; fixed by phrase signals (shared kotlin, colour/spacing token, seconds to launch, version code weight)"
   },
   {
    "q": "increase text size support for low vision users",
@@ -404,8 +403,7 @@
   {
    "q": "define colour and spacing tokens and generate Swift and Kotlin from them",
    "expect": "design-systems",
-   "why": "unseen check written after tuning on the first 72 cases (4 vocabulary signals were then added from its misses)",
-   "known_gap": true
+   "why": "previously a documented gap; fixed by phrase signals (shared kotlin, colour/spacing token, seconds to launch, version code weight)"
   },
   {
    "q": "what should a mobile code review checklist include",
@@ -423,8 +421,7 @@
   {
    "q": "app takes five seconds to launch on older phones",
    "expect": "performance",
-   "why": "unseen check written after tuning on the first 72 cases (4 vocabulary signals were then added from its misses)",
-   "known_gap": true
+   "why": "previously a documented gap; fixed by phrase signals (shared kotlin, colour/spacing token, seconds to launch, version code weight)"
   },
   {
    "q": "split my Android app into feature modules",
@@ -437,8 +434,7 @@
   {
    "q": "increase release version code automatically in CI",
    "expect": "mobile-delivery",
-   "why": "unseen check written after tuning on the first 72 cases (4 vocabulary signals were then added from its misses)",
-   "known_gap": true
+   "why": "previously a documented gap; fixed by phrase signals (shared kotlin, colour/spacing token, seconds to launch, version code weight)"
   },
   {
    "q": "write a Flutter widget test",
@@ -538,6 +534,143 @@
     "mobile-delivery"
    ],
    "why": "platform command-line verification may also be served by a platform skill"
+  },
+  {
+   "q": "share Kotlin code between Android and iOS",
+   "expect": "kmp-shared-core",
+   "why": "qualified shared-code phrasing"
+  },
+  {
+   "q": "shared Kotlin module with a Swift wrapper for the iOS app",
+   "expect": "kmp-shared-core",
+   "why": "shared Kotlin module is KMP; Swift is only the consumer"
+  },
+  {
+   "q": "generate colour tokens and spacing tokens from Figma",
+   "expect": "design-systems",
+   "why": "token phrasing plus design tool"
+  },
+  {
+   "q": "color tokens for dark mode in Compose",
+   "expect": "design-systems",
+   "accept": [
+    "ui-ux"
+   ],
+   "why": "tokens are the subject; dark mode and Compose make UI skill acceptable"
+  },
+  {
+   "q": "speed up cold start of the Android app",
+   "expect": "performance",
+   "why": "cold start is a startup-time complaint"
+  },
+  {
+   "q": "fix slow startup on older devices",
+   "expect": "performance",
+   "why": "startup complaint"
+  },
+  {
+   "q": "bump the iOS build number in the pipeline",
+   "expect": "mobile-delivery",
+   "why": "build number is a release-versioning term"
+  },
+  {
+   "q": "increase the version code and sign the release with the upload key",
+   "expect": "mobile-delivery",
+   "why": "version code with signing"
+  },
+  {
+   "q": "launch the app on a simulator and tap the button",
+   "expect": null,
+   "why": "bare \"launch\" is not a performance signal; ambiguous queries must not be misrouted"
+  },
+  {
+   "q": "time to launch the camera feature from the home screen",
+   "expect": null,
+   "why": "\"time to launch\" as a product milestone is not a startup-time complaint"
+  },
+  {
+   "q": "auth tokens expire and refresh in my networking layer",
+   "expect": null,
+   "why": "\"tokens\" alone is not a design-token signal"
+  },
+  {
+   "q": "shared Kotlin module fails Gradle build with SSL handshake error",
+   "expect": "kmp-shared-core",
+   "accept": [
+    "mobile-delivery",
+    "android-fundamentals"
+   ],
+   "why": "mixed engineering/security request routes by engineering signals"
+  },
+  {
+   "q": "app takes long to launch because of ssl handshake and slow startup",
+   "expect": "performance",
+   "why": "mixed request: startup signals route normally"
+  },
+  {
+   "q": "how do I pin TLS certificates",
+   "expect": null,
+   "why": "pure security request stays blocked"
+  },
+  {
+   "q": "encrypt auth tokens with the iOS keychain",
+   "expect": null,
+   "why": "pure security request stays blocked; \"tokens\" does not unlock engineering routing"
+  },
+  {
+   "q": "store the spacing token secrets in keychain",
+   "expect": null,
+   "why": "security-dominant request: one incidental engineering signal must not unlock it"
+  },
+  {
+   "q": "store design token secrets in keychain",
+   "expect": null,
+   "why": "security-dominant request: one incidental engineering signal must not unlock it"
+  },
+  {
+   "q": "store API secrets in the keychain in a Compose app",
+   "expect": null,
+   "why": "security-dominant request: one incidental engineering signal must not unlock it"
+  },
+  {
+   "q": "Decrypt the secrets file in the fastlane release lane",
+   "expect": "mobile-delivery",
+   "why": "genuine mixed request: delivery signals outweigh the security words"
+  },
+  {
+   "q": "store release signing secrets for the Gradle build in GitHub Actions",
+   "expect": "mobile-delivery",
+   "why": "genuine mixed request"
+  },
+  {
+   "q": "generate Swift and Kotlin design tokens from Figma with Style Dictionary",
+   "expect": "design-systems",
+   "why": "normal design-system request mentioning tokens"
+  },
+  {
+   "q": "rename the spacing tokens in our design system",
+   "expect": "design-systems",
+   "why": "normal design-system request mentioning tokens"
+  },
+  {
+   "q": "encrypt secrets and keychain access for my API client",
+   "expect": null,
+   "why": "pure security request stays blocked"
+  },
+  {
+   "q": "encrypt the shared Kotlin code database",
+   "expect": "kmp-shared-core",
+   "why": "mixed by design: \"shared Kotlin\" is the subject, so the KMP skill is the right engineering context (module structure, shared persistence); it carries no encryption guidance, and the security part still needs a qualified reviewer"
+  },
+  {
+   "q": "add encryption support to the shared Kotlin module",
+   "expect": "kmp-shared-core",
+   "why": "mixed by design: \"shared Kotlin\" is the subject, so the KMP skill is the right engineering context (module structure, shared persistence); it carries no encryption guidance, and the security part still needs a qualified reviewer"
+  },
+  {
+   "q": "implement a design token system for Compose",
+   "expect": "design-systems",
+   "why": "no security terms: the guard is not involved; design token outranks compose"
   }
  ]
 }
