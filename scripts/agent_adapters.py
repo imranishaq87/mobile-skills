@@ -156,7 +156,7 @@ def check():
     dirs = sorted(d for d in os.listdir(p('skills')) if os.path.isdir(p('skills', d)))
     # quarantined skills may be absent from a public distribution; every other id must match a directory exactly
     ck('usable metadata ids == non-quarantined skill directories', sorted(ids) == [d for d in dirs if d not in blk], f'{sorted(set(ids) ^ {d for d in dirs if d not in blk})}')
-    ck('13 usable skills exposed', len(ids) == 13, len(ids))
+    ck('14 usable skills exposed', len(ids) == 14, len(ids))
     for i in ids:
         path = p('skills', i, 'SKILL.md')
         fm = front_matter(path)

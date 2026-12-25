@@ -19,3 +19,4 @@ To route automatically run `python3 scripts/topic_router.py "<task in one senten
 - `skills/mobile-delivery/SKILL.md`: Build, sign, shrink and ship mobile apps
 - `skills/ui-pro-max/SKILL.md`: Polish pass for mobile screens beyond baseline UI/UX
 - `skills/reverse-engineering/SKILL.md`: Understand unfamiliar or inherited mobile apps you own or are authorised to analyse
+- `skills/mobile-testing/SKILL.md`: Write, fix and organise tests for mobile apps

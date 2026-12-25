@@ -32,7 +32,7 @@ Skills are versioned modules under `skills/`. Each skill:
 
 ## Incremental release strategy
 
-We release useful modules as soon as they meet quality requirements, not when the entire ecosystem is complete. The current release contains 13 skills (overview and routing: `SKILL_ROOT.md`):
+We release useful modules as soon as they meet quality requirements, not when the entire ecosystem is complete. The current release contains 14 skills (overview and routing: `SKILL_ROOT.md`):
 
 1. `fundamentals`: cross-platform mobile engineering practice
 2. `ui-ux`: mobile UI and UX
@@ -47,6 +47,7 @@ We release useful modules as soon as they meet quality requirements, not when th
 11. `mobile-delivery`: build, signing and release
 12. `ui-pro-max`: polish pass for mobile screens
 13. `reverse-engineering`: understanding inherited apps you own or may analyse
+14. `mobile-testing`: test layers, fakes, coroutine and UI tests, flaky-test triage, test CI
 
 ## Using the skills with coding agents
 Canonical skills live in `skills/<id>/SKILL.md`. The skill adapters (`.claude/skills/<id>` and `.agents/skills/<id>`) are links to them, never copies. Run the commands below from the repository root. Agents should load the one skill that matches the task, not all of them (see `AGENTS.md`).
@@ -77,7 +78,7 @@ Use your Python 3 command (`python` or `py` on Windows; Windows was not tested).
 
 ## Current project status
 
-Thirteen specialist skills are included. Their effect on agent results has not yet been benchmarked, live discovery in Claude Code, Codex and Cursor has not been tested end to end (the adapters were checked with offline file checks only), and some Compose, Gradle and Android Gradle Plugin snippets in the skills have not been compiled.
+Fourteen specialist skills are included. Their effect on agent results has not yet been benchmarked, live discovery in Claude Code, Codex and Cursor has not been tested end to end (the adapters were checked with offline file checks only), and some Compose, Gradle and Android Gradle Plugin snippets in the skills have not been compiled.
 
 ## How contributors can participate later
 

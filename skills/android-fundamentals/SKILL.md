@@ -187,7 +187,7 @@ plugins { alias(libs.plugins.android.application); alias(libs.plugins.kotlin.com
 - **compose**: composables, theming, accessibility, adaptive layouts, UI tests -> `ui-ux`
 - **kotlin**: coroutines, Flow, null safety, language features -> `kotlin-basics`
 - **performance**: startup, jank, memory, Baseline Profiles, profiling -> `performance`
-- **fundamentals**: cross-platform lifecycle, testing, debugging, CI/CD, dependency principles -> `fundamentals`
+- **fundamentals**: cross-platform lifecycle, testing, debugging, CI/CD, dependency principles -> `fundamentals`; **test recipes** (runTest, Turbine, Compose and Hilt tests, Room migrations, flaky triage) -> `mobile-testing`
 - **kmp**: shared data layer, Ktor, SQLDelight, Compose Multiplatform -> `kmp-shared-core`
 - **ios**: the iOS counterpart -> `ios-fundamentals`
 
@@ -212,5 +212,5 @@ note: "v2.0.0 replaced v1.0.0, which had invented plugin and library coordinates
 enrichment-note: "enrichment 2026-12 (re-verified): saved-state survival and sizing guidance (Android saved-state pages); ActivityScenario.recreate (reference page); WorkManager backoff, expedited work, getForegroundInfo, setForeground exceptions and foreground-service types (define-work and long-running pages). Not found on the pages checked: the 'Don't keep activities' and `adb shell am kill` routine, which is common practice to verify on your device."
 
 ## Token Impact
-estimated-tokens: 6226
+estimated-tokens: 6254
 baseline-without-skill: 1900

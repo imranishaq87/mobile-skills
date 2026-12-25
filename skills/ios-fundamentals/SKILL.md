@@ -185,7 +185,7 @@ import Testing
 - **swift**: language, concurrency, protocols, error handling -> `swift-basics`
 - **ui**: SwiftUI components, layout, accessibility, adaptive design -> `ui-ux`
 - **performance**: Instruments, launch time, memory, hangs -> `performance`
-- **fundamentals**: cross-platform lifecycle, testing, debugging, CI/CD -> `fundamentals`
+- **fundamentals**: cross-platform lifecycle, testing, debugging, CI/CD -> `fundamentals`; **test recipes** (Swift Testing, XCUITest, test plans, xcresult, flaky triage) -> `mobile-testing`
 - **kmp**: Swift and Kotlin interop, shared logic -> `kmp-shared-core`
 - **android**: the Android counterpart -> `android-fundamentals`
 
@@ -210,5 +210,5 @@ note: "v2.0.0 replaced v1.0.0. Swift snippets in sections 2 to 5 and 8 were type
 enrichment-note: "enrichment 2026-12 (re-verified): @State default-value rule and @Environment(Type.self) missing-object behaviour read on Apple's State, Environment and model-data pages. The EnvironmentObject page only says to set the object on an ancestor; its missing-object behaviour is not stated there. The newer .task start-timing text was not adopted."
 
 ## Token Impact
-estimated-tokens: 4816
+estimated-tokens: 4842
 baseline-without-skill: 2000
