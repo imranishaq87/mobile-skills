@@ -50,9 +50,11 @@ categories:
       - "performance"
       - "mobile-architecture"
       - "mobile-delivery"
+      - "reverse-engineering"
+      - "ui-pro-max"
     status: "implemented"
     evidence_level: "inspected"
-    estimated_tokens: 5798
+    estimated_tokens: 5908
 
   - id: "ui-ux"
     name: "UI/UX Engineering"
@@ -89,9 +91,10 @@ categories:
       - "kmp-shared-core"
       - "performance"
       - "design-systems"
+      - "ui-pro-max"
     status: "implemented"
     evidence_level: "inspected"
-    estimated_tokens: 3893
+    estimated_tokens: 3926
 
   - id: "kotlin-basics"
     name: "Kotlin Basics for Mobile"
@@ -396,6 +399,83 @@ categories:
     evidence_level: "inspected"
     estimated_tokens: 6419
 
+  - id: "ui-pro-max"
+    name: "UI Pro Max: Polish Pass"
+    description: "Polish pass for mobile screens beyond baseline UI/UX: visual hierarchy, spacing and type rhythm, Material 3 and Apple HIG conventions, touch feedback, haptics, gestures, motion, adaptive layouts, review checklist and before/after examples"
+    skill_path: "skills/ui-pro-max/SKILL.md"
+    discovery_signals:
+      - "ui pro max"
+      - "visual hierarchy"
+      - "polish"
+      - "polished"
+      - "ui polish"
+      - "look generic"
+      - "looks generic"
+      - "micro-interaction"
+      - "microinteraction"
+      - "liquid glass"
+      - "material expressive"
+      - "m3 expressive"
+      - "haptic feedback"
+      - "spacing rhythm"
+      - "screen review"
+      - "ui review"
+      - "make it look better"
+      - "look better"
+      - "less generic"
+      - "pixel perfect"
+    cross_references:
+      - "ui-ux"
+      - "design-systems"
+      - "android-fundamentals"
+      - "ios-fundamentals"
+      - "kmp-shared-core"
+      - "performance"
+    status: "implemented"
+    evidence_level: "inspected"
+    estimated_tokens: 6464
+
+  - id: "reverse-engineering"
+    name: "Reverse Engineering for Mobile Engineers"
+    description: "Understand unfamiliar or inherited mobile apps you own or are authorised to analyse: authorization and boundaries, architecture and dependency discovery, Android and iOS binary and runtime inspection, API behaviour of your own builds, symbolication, interoperability and migration planning"
+    skill_path: "skills/reverse-engineering/SKILL.md"
+    discovery_signals:
+      - "reverse engineering"
+      - "reverse engineer"
+      - "unfamiliar app"
+      - "inherited app"
+      - "inherited codebase"
+      - "legacy app"
+      - "apk analyzer"
+      - "apkanalyzer"
+      - "analyze apk"
+      - "analyse apk"
+      - "inspect apk"
+      - "inspect ipa"
+      - "dependency inventory"
+      - "architecture discovery"
+      - "undocumented api"
+      - "retrace"
+      - "symbolicate"
+      - "deobfuscate"
+      - "migration planning"
+      - "unfamiliar codebase"
+      - "runtime behavior"
+      - "runtime behaviour"
+      - "otool"
+    cross_references:
+      - "fundamentals"
+      - "android-fundamentals"
+      - "ios-fundamentals"
+      - "kmp-shared-core"
+      - "mobile-architecture"
+      - "performance"
+      - "mobile-delivery"
+      - "design-systems"
+    status: "implemented"
+    evidence_level: "inspected"
+    estimated_tokens: 6470
+
 # Planned future categories (not yet implemented)
 # Note (2026-12-22): architecture and ci-cd are now implemented as `mobile-architecture` and `mobile-delivery`; qa-testing and data-persistence stay covered inside existing skills (fundamentals sections 3-4; android-fundamentals section 4; ios-fundamentals section 4). Keep them as separate categories only if a skill outgrows its size budget.
 planned_categories:
@@ -427,8 +507,8 @@ planned_categories:
 # Cross-category relationship map (for Topic Router resolution)
 # Each entry: source_category -> [target_categories]
 relationships:
-  fundamentals: ["android-fundamentals", "ios-fundamentals", "kmp-shared-core", "kotlin-basics", "ui-ux", "performance", "mobile-architecture", "mobile-delivery"]
-  ui-ux: ["android-fundamentals", "ios-fundamentals", "kmp-shared-core", "performance", "design-systems"]
+  fundamentals: ["android-fundamentals", "ios-fundamentals", "kmp-shared-core", "kotlin-basics", "ui-ux", "performance", "mobile-architecture", "mobile-delivery", "ui-pro-max", "reverse-engineering"]
+  ui-ux: ["android-fundamentals", "ios-fundamentals", "kmp-shared-core", "performance", "design-systems", "ui-pro-max"]
   kotlin-basics: ["fundamentals", "kmp-shared-core", "android-fundamentals", "performance"]
   kmp-shared-core: ["kotlin-basics", "android-fundamentals", "ios-fundamentals", "fundamentals", "mobile-architecture", "mobile-delivery"]
   android-fundamentals: ["kotlin-basics", "fundamentals", "kmp-shared-core", "ui-ux", "performance", "mobile-architecture", "mobile-delivery"]
@@ -438,11 +518,13 @@ relationships:
   mobile-delivery: ["fundamentals", "android-fundamentals", "ios-fundamentals", "kmp-shared-core", "performance", "mobile-architecture"]
   design-systems: ["ui-ux", "android-fundamentals", "ios-fundamentals", "kmp-shared-core", "performance"]
   mobile-architecture: ["fundamentals", "android-fundamentals", "ios-fundamentals", "kmp-shared-core", "kotlin-basics", "swift-basics", "ui-ux"]
+  ui-pro-max: ["ui-ux", "design-systems", "android-fundamentals", "ios-fundamentals", "kmp-shared-core", "performance"]
+  reverse-engineering: ["fundamentals", "android-fundamentals", "ios-fundamentals", "kmp-shared-core", "mobile-architecture", "performance", "mobile-delivery", "design-systems"]
 
 # Metadata for agent consumption
 metadata:
-  total_categories: 11
-  implemented_categories: 11
+  total_categories: 13
+  implemented_categories: 13
   planned_categories: 2
   default_loading_strategy: "root + primary_skill_only"
   token_budget_estimate:

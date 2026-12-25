@@ -147,6 +147,8 @@ Most tasks change an app that already exists: orient first, match what is there,
 - Never delete, skip or loosen a test, raise a threshold or run with `-x test` to get green. If behaviour changed on purpose, update the test and say why.
 - Report exactly which commands ran and their results. If you could not run something (no device, simulator or SDK), say so and give the command for the user; never claim a test passed that was not run.
 
+For a large inherited or unfamiliar app, `reverse-engineering` covers the authorization gate, dependency inventory, inspection of your own builds and characterization tests before change.
+
 Related: testing principles in section 3 above; `android-fundamentals` section 10; `ios-fundamentals` section 8; `mobile-delivery` for CI and release.
 
 ## Topic Router
@@ -156,7 +158,8 @@ Related: testing principles in section 3 above; `android-fundamentals` section 1
 - **ios**: SwiftUI, SwiftData, background tasks, SPM, Xcode -> `ios-fundamentals`
 - **kmp**: shared modules, expect/actual, shared tests -> `kmp-shared-core`
 - **kotlin / swift**: language details -> `kotlin-basics` / `swift-basics`
-- **ui**: UI patterns, accessibility, adaptive layout -> `ui-ux`
+- **ui**: UI patterns, accessibility, adaptive layout -> `ui-ux`; **polish and visual craft** -> `ui-pro-max`
+- **understanding an inherited or unfamiliar app** (yours or authorised): architecture and dependency discovery, binary and runtime inspection of your own builds, migration planning -> `reverse-engineering`
 - **performance**: profiling, startup, memory, jank -> `performance`
 
 ## References
@@ -178,5 +181,5 @@ note: "v2.0.0 replaced v1.0.0. Process guidance only; no code to compile. Tool n
 enrichment-note: "enrichment 2026-12 (re-verified): Android vitals thresholds and definitions (vitals, ANR and crash pages), ANR timings and ApplicationExitInfo reasons; Apple crash-report, symbolication, jetsam and MetricKit pages read in a browser, including the MXMetricManager deprecation and the MetricManager replacement. Thresholds and the MetricKit transition change over time: re-check."
 
 ## Token Impact
-estimated-tokens: 5798
+estimated-tokens: 5908
 baseline-without-skill: 1800

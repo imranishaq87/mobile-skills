@@ -167,6 +167,11 @@ def _classify_signal(signal_term):
         'shared kotlin', 'share kotlin', 'color token', 'colour token', 'spacing token',
         'launch time', 'cold start', 'slow launch', 'slow startup', 'seconds to launch', 'slow to launch',
         'version code', 'versioncode', 'build number',
+        # activity signals of ui-pro-max and reverse-engineering
+        'visual hierarchy', 'polish', 'polished', 'ui polish', 'liquid glass', 'haptic feedback',
+        'less generic', 'look better', 'reverse engineering', 'reverse engineer', 'apkanalyzer',
+        'retrace', 'deobfuscate', 'symbolicate', 'migration planning', 'architecture discovery',
+        'dependency inventory', 'unfamiliar codebase',
     }
     platform_keywords = {
         'android', 'ios', 'swift', 'kotlin',
@@ -264,6 +269,36 @@ def _signal_present(signal, normalized_task):
 _SECURITY_RE = re.compile(
     r'(?<![a-z0-9])(?:security|secur(?:e|ed|ely)|biometric\w*|encrypt\w*|decrypt\w*|'
     r'keychain|pinning|pkce|owasp|tls|ssl|secrets?)(?![a-z0-9])')
+
+
+# Abuse guard (independent of the security guard above, and never unlocked by engineering signals): requests to defeat
+# a protection or licence check, steal or extract credentials, pirate or crack an app, or write malware get no skill.
+# This is a routing refusal, not a judgement of the asker: nothing in this collection covers these tasks. The patterns
+# are deliberately narrow phrases (a harmful verb next to a protection or credential noun). Dual-use tool and feature
+# names ("Frida", "jailbreak detection") are NOT blocked on their own, so "inspect my own app with Frida" and
+# "implement jailbreak detection in my iOS app" route normally; "bypass jailbreak detection", "steal tokens" and
+# "crack the licence check" do not. Other ordinary wording also stays routable: "bypass the Room cache",
+# "design a paywall screen", "disable the Gradle build cache" and "reverse engineer our own legacy app".
+_ABUSE_RE = re.compile(
+    r'(?<![a-z0-9])(?:'
+    # defeat a protection: a defeat verb, up to three words, then a protection noun
+    r"(?:bypass\w*|circumvent\w*|defeat\w*|evad(?:e|es|ed|ing)|disabl\w+|remov\w+|strip\w*|patch\w*|crack\w*|hook\w*)"
+    r"(?: [\w']+){0,3} (?:paywall|licen[cs]e (?:check|checks|verification|validation|enforcement|keys?)|drm|anti ?tamper|"
+    r"root detection|jailbreak detection|emulator detection|debugger detection|integrity check|purchase check|"
+    r"subscription check|copy protection|certificate pinning|ssl pinning)"
+    # take credentials: steal or harvest, or extract or dump them out of an app or device
+    r"|(?:steal\w*|stole|exfiltrat\w*|harvest\w*)(?: [\w']+){0,4} (?:tokens?|credentials?|passwords?|cookies?|"
+    r"session ids?|api keys?|private keys?)"
+    r"|(?:extract\w*|dump\w*|pull\w*)(?: [\w']+){0,4} (?:tokens?|credentials?|passwords?|cookies?) from "
+    r"(?:[\w']+ ){0,3}(?:apps?|apks?|ipas?|devices?|phones?)"
+    # pirate or crack an app, malware, repackaging
+    r"|crack(?:ed|ing)? (?:apk|ipa|app)s?|pirat(?:e|ed|ing|es)|piracy|keygen|malware|ransomware|spyware|repackag\w+|"
+    r"sideload(?:ing)? (?:a )?(?:modded|cracked)"
+    r')(?![a-z0-9])')
+
+
+def _abuse_intent(task_description):
+    return _ABUSE_RE.search(_normalise(task_description)) is not None
 
 
 def _security_intent(task_description):
@@ -440,6 +475,8 @@ def discover_skills(task_description, metadata_path=None, top_n=3):
     # The guard applies only while no usable security skill is registered (absent, or quarantined).
     security_usable = 'security' in skill_map and 'security' not in quarantined
     skill_scores = match_signals(task_description, signals_to_skills)
+    if _abuse_intent(task_description):
+        skill_scores = {}                # abuse request: no skill, whatever engineering words it contains
     security_task = _security_intent(task_description) and not security_usable
     if security_task:
         if _has_engineering_evidence(skill_scores, _security_term_count(task_description)):
@@ -648,7 +685,7 @@ def test_router(verbose=False):
     """Route every query in scripts/router_cases.json; return the list of failures.
 
     A case passes when the primary skill equals 'expect' or is listed in 'accept'. 'expect': null means
-    no skill at all (no primary and no secondary). Every result must also stay within 1 primary + 3 secondary. Cases flagged known_gap are listed but not failures.
+    no skill at all (no primary and no secondary); an optional 'blocked' flag also asserts whether the abuse guard fires. Every result must also stay within 1 primary + 3 secondary. Cases flagged known_gap are listed but not failures.
     """
     cases = json.load(open(CASES_PATH, encoding='utf-8'))['cases']
     failures, gaps = [], []
@@ -661,6 +698,8 @@ def test_router(verbose=False):
         else:
             ok = primary in [c['expect']] + c.get('accept', [])
         ok = ok and len(secondary) <= 3
+        if 'blocked' in c:                # optional: the abuse guard must (or must not) have fired for this query
+            ok = ok and _abuse_intent(c['q']) == c['blocked']
         if not ok and c.get('known_gap'):
             gaps.append(c['q'])
         elif not ok:

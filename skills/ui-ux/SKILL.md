@@ -116,6 +116,7 @@ Follow each platform's conventions first, then add cross-platform consistency wh
 ## Topic Router
 
 - **design tokens / theming / component APIs / Figma-to-code** -> `design-systems`
+- **polish pass after the screen works: visual hierarchy, spacing and type rhythm, haptics, motion, Liquid Glass** -> `ui-pro-max`
 - **android**: Compose, Material 3, manifest and project setup -> `android-fundamentals`
 - **ios**: SwiftUI, navigation, project setup -> `ios-fundamentals`
 - **kmp**: shared UI, source sets, expect/actual -> `kmp-shared-core`
@@ -142,5 +143,5 @@ note: "v1.1.0 rewrote v1.0.0 to correct API names from memory of stable platform
 enrichment-note: "enrichment 2026-12: side-effect table checked against the Compose side-effects guide."
 
 ## Token Impact
-estimated-tokens: 3893
+estimated-tokens: 3926
 baseline-without-skill: 2000
