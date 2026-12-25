@@ -21,7 +21,7 @@ skills:
     passes_linter: true
     compile_test: false
     reviewed_by: "Mobile-Skills Project"
-    estimated_tokens: 4916
+    estimated_tokens: 5798
     baseline_without_skill: 1800
     discovery_signals:
       - "lifecycle"
@@ -71,7 +71,7 @@ skills:
     passes_linter: true
     compile_test: false
     reviewed_by: "Mobile-Skills Project"
-    estimated_tokens: 3604
+    estimated_tokens: 3893
     baseline_without_skill: 2000
     discovery_signals:
       - "ui"
@@ -207,7 +207,7 @@ skills:
     passes_linter: true
     compile_test: false
     reviewed_by: "Mobile-Skills Project"
-    estimated_tokens: 5330
+    estimated_tokens: 6226
     baseline_without_skill: 1900
     discovery_signals:
       - "android"
@@ -286,7 +286,7 @@ skills:
     passes_linter: true
     compile_test: false
     reviewed_by: "Mobile-Skills Project"
-    estimated_tokens: 4573
+    estimated_tokens: 4816
     baseline_without_skill: 2000
     discovery_signals:
       - "ios"
@@ -372,7 +372,7 @@ skills:
     passes_linter: true
     compile_test: false
     reviewed_by: "Mobile-Skills Project"
-    estimated_tokens: 3968
+    estimated_tokens: 4540
     baseline_without_skill: 2000
     discovery_signals:
       - "architecture"
@@ -451,7 +451,7 @@ skills:
     passes_linter: true
     compile_test: false
     reviewed_by: "Mobile-Skills Project"
-    estimated_tokens: 5433
+    estimated_tokens: 6419
     baseline_without_skill: 2000
     discovery_signals:
       - "signing"

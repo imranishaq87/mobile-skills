@@ -76,6 +76,7 @@ struct TasksView: View {
 ```
 - Do not create models in `body`. `.task { }` starts when the view appears and is cancelled on disappear; `.task(id:)` reloads when the id changes. `ObservableObject` + `@Published` still works and is the choice when you must support iOS 16 or earlier.
 - **Update scope:** SwiftUI re-evaluates a view's `body` when state it read changes. Keep `body` cheap, pass child views only what they need (not the whole model), avoid redundant writes of equal values, split large views, and with `@Observable` split large models because a view tracks only the properties it reads. To find why a view updates, use the SwiftUI Instruments template; `Self._printChanges()` is an underscored debug-only aid, not stable API.
+- **State initialisation rules** (SwiftUI documentation): a `@State` property evaluates its default value every time SwiftUI creates the view struct, while the stored value persists for the view's identity; so keep the initialiser expression cheap and side-effect free, and start loading in `.task` (which runs when the view appears and is cancelled when it goes away; `.task(id:)` cancels and restarts when the id changes). `@Environment(Model.self)` for an `@Observable` object assumes an ancestor set it: if it is missing SwiftUI throws an exception, so declare the property optional (`@Environment(Model.self) var model: Model?`, which yields `nil`) when it may be absent. Use `@Bindable` to get `$` bindings into an `@Observable` object passed in as a plain property.
 - **SwiftUI review checklist:** `@State` is private and used for state the view owns; `@Binding` only when the child changes the value; `ForEach` and `List` use stable ids, not positions or `.indices` when the data changes; `.animation(_:value:)` always names its `value`; tappable things are `Button`; previews use self-contained sample data. Prefer current APIs: `foregroundStyle` over `foregroundColor`, `tint` over `accentColor`, two-parameter `onChange(of:)` (iOS 17+), `NavigationStack` over `NavigationView`, `clipShape` over `cornerRadius`; these are preferences, so do not migrate unrelated code while fixing something else.
 - **iOS 26 design (Liquid Glass):** building with the Xcode 26 SDK gives standard controls the new appearance. Use system components first; for custom surfaces use `glassEffect()` behind `#available(iOS 26, *)` with a material fallback:
 ```swift
@@ -206,7 +207,8 @@ passes-linter: true
 compile-test: partial
 reviewed-by: "Mobile-Skills Project"
 note: "v2.0.0 replaced v1.0.0. Swift snippets in sections 2 to 5 and 8 were type-checked (swiftc, Swift 6 mode, iOS 17 simulator SDK from Xcode 26.5); not run, not tested on a device. API availability statements come from established Apple guidance and were not re-fetched."
+enrichment-note: "enrichment 2026-12 (re-verified): @State default-value rule and @Environment(Type.self) missing-object behaviour read on Apple's State, Environment and model-data pages. The EnvironmentObject page only says to set the object on an ancestor; its missing-object behaviour is not stated there. The newer .task start-timing text was not adopted."
 
 ## Token Impact
-estimated-tokens: 4573
+estimated-tokens: 4816
 baseline-without-skill: 2000

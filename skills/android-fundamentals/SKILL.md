@@ -33,6 +33,17 @@ Other skills: Compose UI, accessibility, adaptive layout -> `ui-ux`. Kotlin lang
 - **ContentProvider:** shares data across apps. To share a file use `FileProvider`; write a custom provider only when you must expose structured data.
 - **Application class:** optional; keep `onCreate` light (startup cost, see `performance`); do not use it as a global bag of singletons, use dependency injection.
 - Prefer `Lifecycle`-aware APIs (`repeatOnLifecycle`, `collectAsStateWithLifecycle`, `LifecycleEventObserver`) over overriding callbacks.
+- **What survives what** (per the saved-state documentation):
+
+| Where the state lives | Configuration change | Process death | User dismissal (swipe from Recents, force stop, `finish()`) |
+|---|---|---|---|
+| `remember`, plain fields | lost | lost | lost |
+| `ViewModel` fields | kept | lost | lost |
+| `SavedStateHandle`, `rememberSaveable` | kept | kept | lost (by design) |
+| Room, DataStore, files | kept | kept | kept |
+
+  Decide per item: small, cheap and annoying to lose (selected tab, filter, scroll key, a screen's entity id, draft text) goes in saved state; anything that must never be lost (an order being composed, a long form) is written to local storage as the user changes it. Store ids and primitives, not object graphs or bitmaps: the documentation advises minimal data, and saving runs on the main thread, so big state costs frames. After process death the ViewModel is rebuilt from the saved ids, so reload everything else from the source of truth.
+- **Test process death, do not assume it** (bug triage order: `fundamentals` section 4). The platform kills background processes at any time and only a test shows what your app forgets. Common manual routine (not from the pages checked here, verify on your device): enable Developer options "Don't keep activities" for a fast Activity-recreation check; for real process death put the app in the background and run `adb shell am kill <package>`, then reopen it from Recents and walk the main journeys (restored screen, back stack, filters, draft text, an in-flight request). Automated: `ActivityScenario.recreate()` covers configuration change; process death needs a device or emulator script. Typical failures: state kept only in a ViewModel or a singleton, a screen that needs an object passed in memory instead of an id, and `rememberSaveable` of a type that cannot be put in a `Bundle`.
 
 ### 2. Architecture, ViewModel and State
 ```kotlin
@@ -104,6 +115,9 @@ val request = PeriodicWorkRequestBuilder<SyncWorker>(1, TimeUnit.HOURS)
 WorkManager.getInstance(context).enqueueUniquePeriodicWork("sync", ExistingPeriodicWorkPolicy.KEEP, request)
 ```
 - Always use unique work names. Periodic work has a 15-minute minimum and is not exact. Workers must be idempotent; return `retry()` only for transient errors. With Hilt use `@HiltWorker` with `@AssistedInject`.
+- **Retries** (error classes and the retry table: `mobile-architecture` section 7): the default backoff is exponential starting at 30 seconds (minimum 10 seconds); set it with `setBackoffCriteria(BackoffPolicy.EXPONENTIAL, ...)`. Cap attempts (`runAttemptCount`) and turn a permanent failure (4xx other than 408/429, bad data) into `Result.failure()`, because endless `retry()` hides bugs and drains battery.
+- **Expedited work** (`setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)`) is for short, user-initiated work that should start promptly (sending a message, uploading a photo the user just took); it is quota-limited, so choose the out-of-quota policy deliberately (run later, or drop). Any worker that may run as expedited work must implement `getForegroundInfo()`: before Android 12, WorkManager runs expedited work as a foreground service and uses it for the notification.
+- **`setForeground()`** from a worker can throw `IllegalStateException` (`ForegroundServiceStartNotAllowedException` on Android 12 and later) when the app is not allowed to run in the foreground at that moment; catch it and degrade to normal work. If the app targets Android 14 or higher, every long-running worker must specify a foreground service type: in the `ForegroundInfo` you return, and in the manifest as `android:foregroundServiceType` on WorkManager's `SystemForegroundService` entry (merged with `tools:node="merge"`).
 - Do not start background work from an Activity just because it is open; ask whether the user needs it to finish after leaving.
 
 ### 6. Permissions and Platform Behaviour
@@ -195,7 +209,8 @@ passes-linter: true
 compile-test: false
 reviewed-by: "Mobile-Skills Project"
 note: "v2.0.0 replaced v1.0.0, which had invented plugin and library coordinates and version numbers. Written from established Android guidance; no versions are asserted except where marked as placeholders. Snippets are not run against a project; see the handoff for any compile check performed."
+enrichment-note: "enrichment 2026-12 (re-verified): saved-state survival and sizing guidance (Android saved-state pages); ActivityScenario.recreate (reference page); WorkManager backoff, expedited work, getForegroundInfo, setForeground exceptions and foreground-service types (define-work and long-running pages). Not found on the pages checked: the 'Don't keep activities' and `adb shell am kill` routine, which is common practice to verify on your device."
 
 ## Token Impact
-estimated-tokens: 5330
+estimated-tokens: 6226
 baseline-without-skill: 1900

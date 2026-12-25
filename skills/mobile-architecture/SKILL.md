@@ -128,6 +128,18 @@ final class TasksModel {
 | analytics, loss tolerable | queued, fire and forget |
 | critical user data | write locally first, queue the sync, retry with backoff (WorkManager / BGTaskScheduler) |
 - Sync mode: pull (simple, data-hungry), push (needs notifications and versioning, works offline), or hybrid. Decide the conflict policy explicitly; last-write-wins with timestamps needs a server authority. Give queued writes an idempotency key so retries are safe.
+- **Retry and error policy** (decide it once, in the data layer, not per screen):
+
+| Failure | Retry automatically? | Notes |
+|---|---|---|
+| No connectivity, timeout, connection reset | yes, with exponential backoff and jitter, bounded attempts and total time | queue the write; show offline state, not an error dialog. For `POST`/`PATCH`, a timeout or reset may mean the first attempt succeeded: retry only with an idempotency key (below) |
+| `503`, `429`, other server overload | yes, honouring `Retry-After` (seconds or an HTTP date) when present | back off for the stated time, not your own schedule; RFC 9110 defines the header for `503` and `3xx`, and servers often send it with `429` as well |
+| `408` | yes | |
+| Other `4xx` (validation, auth, not found, conflict) | no | retrying cannot change the answer; surface it, or refresh credentials once for `401` |
+| `5xx` that is not overload | limited | a stuck server stays stuck; cap attempts |
+| Parse or mapping error | no | it is a bug: report it, keep the last good data |
+
+  Scheduling mechanics for queued retries: `android-fundamentals` section 5 and `ios-fundamentals` section 6. Method decides whether a blind retry is safe: per HTTP semantics (RFC 9110, section 9.2.2) `PUT`, `DELETE` and the safe methods (`GET`, `HEAD`, `OPTIONS`) are idempotent, `POST` is not, and `PATCH` is not defined as idempotent; a client should not automatically retry a non-idempotent request unless it can tell the request is safe to repeat or that the first attempt was never applied. A retried `POST` can create a duplicate, because the first request may have succeeded and only the response was lost. For such writes generate one key per user intent when the action is queued, store it with the queued write, and send the same key on every retry. The `Idempotency-Key` header is still an IETF Internet-Draft, not a standard, so use the header or field name and the retention rules your backend defines. Never regenerate the key per attempt.
 - In KMP, put the repository contract (observe, refresh, write queue) in common and the platform schedulers behind interfaces. Persistence APIs: `android-fundamentals` §4, `ios-fundamentals` §4, `kmp-shared-core` §5.
 
 ### 8. KMP Architecture
@@ -188,7 +200,8 @@ passes-linter: true
 compile-test: partial
 reviewed-by: "Mobile-Skills Project"
 note: "v1.0.0. Android guidance (events as state, layers, DI scopes, coroutines, offline-first, KMP ViewModel) checked against developer.android.com on 2026-12-22. Not verified against official pages: iOS modularisation and offline sync, iOS handling of one-off effects, SwiftData concurrency, feature-flag lifecycle (own judgement plus an Apache-2.0 source), MVI library maturity. Pattern ideas re-derived from Apache-2.0 kotlin-kmp-claude-agent-skills (Mariano Miani); no text copied."
+enrichment-note: "enrichment 2026-12 (re-verified): idempotent methods, the non-retry rule and Retry-After read in RFC 9110 sections 9.2.2 and 10.2.3, and 408 in 15.5.9. Idempotency-Key was an active Internet-Draft (revision 09) when checked. The retry table is a recommendation, not a standard."
 
 ## Token Impact
-estimated-tokens: 3968
+estimated-tokens: 4540
 baseline-without-skill: 2000

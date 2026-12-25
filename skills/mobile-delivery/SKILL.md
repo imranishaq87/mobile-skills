@@ -185,6 +185,18 @@ jobs:
 ### C2. Versioning and the Release Train
 - Android `versionCode` and the iOS build number come from the CI run (monotonic, unique); the marketing version is set when the release branch is cut. Keep a derived `versionCode` within the 2100000000 ceiling.
 - Train: cut a branch, soak on the internal track and TestFlight, accept only fixes after the cut, release with a staged rollout and your halt thresholds, flag off first, then hotfix with a higher number.
+- **Choosing how to derive `versionCode`** (Play accepts values up to 2100000000 and rejects one already used; each release needs a greater value):
+
+| Scheme | Good | Fails when |
+|---|---|---|
+| CI run number of one release workflow | simple, monotonic | the workflow is renamed or recreated (counter restarts), or two workflows publish the same app |
+| Encoded version, for example `major*1_000_000 + minor*10_000 + patch*100 + build` | readable, orderable, a hotfix on an old line stays below newer lines | a field overflows its digits; check the maximum against the ceiling |
+| `git rev-list --count HEAD` | no external state | shallow clones (set full fetch depth), history rewrites, hotfix branches that count fewer commits |
+| Unix timestamp in seconds | needs no state | two builds in the same second collide; leaves no room for a readable version; the value passes the 2100000000 ceiling in 2036 |
+
+  Pick one scheme per app, compute it in CI only for release variants, and write the result into the build metadata so a store number maps back to a commit. The marketing version (`versionName`, iOS short version) is a product decision (semantic or calendar based) and is not used for ordering. On iOS, App Store Connect expects each uploaded build number to be unique within its marketing version and to increase (confirm the exact rule in current App Store Connect help); keep it equal to the same CI counter.
+- **Release automation that stays trustworthy** (halt thresholds and what to watch after rollout: `fundamentals` section 8): build the artifact once from the tagged commit and promote that same artifact (Play: promote the release from internal to closed to production; iOS: submit the build already tested in TestFlight); rebuilding per track means you ship something you did not test. Keep the tag, version numbers, the `mapping.txt` or dSYMs and the changelog together as release assets. Generate the changelog from merged pull request titles or labels rather than by hand. Make the release job re-runnable: a failed upload must not burn a version number twice without anyone noticing.
+- **Build reproducibility (same inputs, same artifact):** pin the toolchain (Gradle wrapper, a JDK toolchain, Xcode version, `Gemfile.lock` for fastlane), remove dynamic versions (`+`, `latest`, `-SNAPSHOT`), and lock resolution with Gradle dependency locking (`dependencyLocking { lockAllConfigurations() }`, write with `--write-locks`, commit `gradle.lockfile`; a mismatch fails the build by default; it covers project configurations, not buildscript ones). Gradle also supports dependency verification (checksums in `gradle/verification-metadata.xml`); its page could not be read for this skill, so follow the Gradle documentation before adopting it. Gradle 9.0 and later builds every archive task (`Jar`, `Zip`, ...) reproducibly by default (deterministic file order, fixed timestamps and permissions); on older Gradle versions set `isReproducibleFileOrder = true` and `isPreserveFileTimestamps = false` on your archive tasks and check that version's documentation. Do not embed timestamps, hostnames or random values in `BuildConfig` or Info.plist. Test it: build twice on clean runners and compare checksums of the unsigned outputs; signing, tool versions and embedded paths are the usual differences, and bit-for-bit equality is not guaranteed for every Android or Xcode output, so treat a mismatch as a lead to investigate, not automatic proof of tampering.
 
 ### C3. Failure Triage
 | Symptom | Likely cause | First check |
@@ -237,7 +249,8 @@ passes-linter: true
 compile-test: partial
 reviewed-by: "Mobile-Skills Project"
 note: "v1.0.0. Android, Play, Gradle, GitHub Actions, fastlane, TestFlight, phased release and XCFramework facts checked against official pages on 2026-12-22; xcodebuild flags and ExportOptions keys checked with the local Xcode 26.5 help output. The workflow YAML and plist were syntax-checked; the Gradle and Kotlin snippets were not built against a real project. Not verified: AGP 9.3 optimization DSL stability, Play halt and resume mechanics, next Play target level, Xcode image contents on GitHub runners, expedited App Review, certificate and profile validity periods, fastlane base64 API-key parameters. The versionCode ceiling and train advice are standard practice, not an official recommendation. Ideas from the Apache-2.0 kotlin-kmp-claude-agent-skills (Mariano Miani) and chrisbanes/skills (log hygiene) were re-derived; no text copied."
+enrichment-note: "enrichment 2026-12 (re-verified): Gradle dependency locking and the Gradle 9 reproducible-archive default read on the Gradle pages; the dependency-verification page returned no readable text, so no claim about it is made beyond pointing to its documentation. The versionCode ceiling is from the Android versioning page. The iOS build-number rule and the version-code schemes are recommendations, not checked against App Store Connect documentation."
 
 ## Token Impact
-estimated-tokens: 5433
+estimated-tokens: 6419
 baseline-without-skill: 2000
