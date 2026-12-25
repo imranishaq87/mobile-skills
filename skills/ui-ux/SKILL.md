@@ -44,6 +44,18 @@ Follow each platform's conventions first, then add cross-platform consistency wh
 - Model screen state as one immutable `UiState` (a sealed interface for loading, content, error) exposed by a `ViewModel` as `StateFlow`; collect with `collectAsStateWithLifecycle()` on Android.
 - Hoist state: stateless composables take values and callbacks; the caller owns state. `rememberSaveable` for state that must survive rotation and process death; `remember` for cheap derived objects.
 - One-off effects (snackbar, navigation) go through `LaunchedEffect(key)` or an event flow consumed once; do not start work in the composable body.
+- **Choosing a side-effect API** (official side-effects guide):
+
+| Need | Use | Watch for |
+|---|---|---|
+| Suspend work tied to the composition (load, collect, show a snackbar) | `LaunchedEffect(keys)`: restarts when a key changes, cancelled on leaving | every variable the block reads is a key or goes through `rememberUpdatedState`; `LaunchedEffect(true)` is a smell |
+| Launch from a callback (a click) | `rememberCoroutineScope()` | cancelled when the composable leaves composition |
+| Use the latest lambda or value in a long-running effect without restarting it | `rememberUpdatedState(value)` | restarting an effect because a callback changed |
+| Register and unregister (listeners, observers) | `DisposableEffect(keys)` | `onDispose { }` must be last and must undo everything |
+| Publish Compose state to non-Compose code | `SideEffect` | runs after every successful recomposition |
+| Turn an external source into state | `produceState`, or `collectAsStateWithLifecycle()` for a `Flow` | |
+| Turn state reads into a `Flow` | `snapshotFlow { state }` | |
+| A value derived from state that changes more often than the UI needs | `derivedStateOf` | not for merely combining two states: it adds cost |
 - Lazy lists: `LazyColumn { items(list, key = { it.id }) { ... } }`. Stable keys avoid lost state and extra recomposition. `derivedStateOf` for values computed from fast-changing state.
 - `Modifier` order matters (`padding` then `background` differs from the reverse). Pass a `modifier: Modifier = Modifier` parameter as the first optional parameter of every reusable composable.
 
@@ -127,7 +139,8 @@ passes-linter: true
 compile-test: false
 reviewed-by: "Mobile-Skills Project"
 note: "v1.1.0 rewrote v1.0.0 to correct API names from memory of stable platform docs; no code in this file is compiled or run and no sources were re-fetched in this revision. Check API names against current docs before relying on them."
+enrichment-note: "enrichment 2026-12: side-effect table checked against the Compose side-effects guide."
 
 ## Token Impact
-estimated-tokens: 3604
+estimated-tokens: 3893
 baseline-without-skill: 2000

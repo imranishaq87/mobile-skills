@@ -100,6 +100,19 @@ Build, signing, R8, Play and App Store mechanics and pipeline templates: `mobile
 - **Logging:** structured, levelled, no personal data; Android `Log` or Timber, iOS `Logger` (`os.Logger`); shared code through a small logging interface. Strip or lower verbose logs in release.
 - **Crash and error reporting:** Crashlytics, Sentry or similar; include app version, OS, device, breadcrumbs; upload mapping files and dSYMs.
 - **Performance and health:** Android vitals and Firebase Performance; MetricKit and Xcode Organizer metrics (`performance`).
+- **Production diagnostics: pick the signal, then the first action.** A crash reporter alone misses whole classes of termination.
+
+| What users see | Signal and source | First action |
+|---|---|---|
+| Java/Kotlin crash, native crash | crash reporter; Android vitals; iOS Xcode Organizer Crashes and TestFlight crash reports | symbolicate with the matching `mapping.txt` or dSYM, group by signature, check version, OS and device spread |
+| Android ANR | Android vitals; `ApplicationExitInfo` (API 30+, reason `REASON_ANR`) with `getTraceInputStream()` for the main-thread trace (may be unavailable) | read the main-thread stack in the trace: blocked on a lock, IO or binder call, or busy |
+| App "disappears" with no crash | Android: exit reasons `LOW_MEMORY` (not reported on every device; otherwise `SIGNALED` with SIGKILL), `EXCESSIVE_RESOURCE_USAGE`; iOS: jetsam event report (memory termination, no backtraces) | treat as memory pressure, compare footprint at termination with the device class (`performance`) |
+| `USER_REQUESTED` exit on Android | user swiped away or force-stopped | not a defect; exclude from crash counts |
+| iOS hang, CPU or disk-write exception, slow launch | MetricKit diagnostic payloads (iOS 14+, delivered promptly from iOS 15), Organizer metrics | open the call stack tree in the diagnostic, reproduce with the Hangs instrument |
+| Slower than before, no error | Android vitals, Organizer and MetricKit metrics (daily, aggregated) | compare per version and device class; launch metrics stop at the first frame, so add signposts for later work |
+
+  Facts to rely on: Android vitals counts the share of daily active users who had at least one user-perceived crash or ANR. Google Play's bad-behaviour thresholds are 1.09% (crash) and 0.47% (ANR) of daily active users across all device models, and 8% of daily users on any single phone model (4% crash and 5% ANR per watch model); exceeding the overall threshold can make the app less discoverable on Google Play. Check the current Android vitals page, because thresholds can change. A user-perceived crash happens while the user is engaged with the app, and a user-perceived ANR is currently only an input-dispatch timeout (5 seconds). On iOS the Crashes organizer does not include watchdog terminations, invalid code-signature crashes, thermal events or jetsam events; those come from the device. Crash reports need the `.ips` or `.crash` extension and the dSYM whose UUID matches the binary to symbolicate. In the newest SDKs Apple marks `MXMetricManager` and the other `MX*` types deprecated ("Use `MetricManager` instead") and delivers `MetricReport` and `DiagnosticReport` values through asynchronous sequences from iOS 27 and macOS 27; below that, keep using the `MX*` subscriber API and check your deployment target.
+- **Release health gates.** Before a staged rollout starts, write the halt rule: crash-free and ANR or hang rate for the new version against the previous version's same-age cohort, per device class, with a minimum number of sessions before the comparison counts. Alert on a new top crash signature, not only on the aggregate rate. After a regression: stop the rollout, flag the feature off if a flag exists, ship the fix as a new higher build, add the regression test, and record the signature so a recurrence is recognised.
 - **Analytics:** define events and properties in a tracking plan, minimise collection, honour consent and platform rules (App Tracking Transparency on iOS, data safety and consent rules on Android, GDPR/CCPA).
 
 ### 9. Documentation and Team Practice
@@ -162,7 +175,8 @@ passes-linter: true
 compile-test: false
 reviewed-by: "Mobile-Skills Project"
 note: "v2.0.0 replaced v1.0.0. Process guidance only; no code to compile. Tool names reflect established practice and were not re-fetched; confirm current status of third-party tools before adopting. Section 10 commands were checked on 2026-12-23 against local xcodebuild, simctl, swift and Gradle help output and the official Android and Gradle command-line pages; they were not run against a project."
+enrichment-note: "enrichment 2026-12 (re-verified): Android vitals thresholds and definitions (vitals, ANR and crash pages), ANR timings and ApplicationExitInfo reasons; Apple crash-report, symbolication, jetsam and MetricKit pages read in a browser, including the MXMetricManager deprecation and the MetricManager replacement. Thresholds and the MetricKit transition change over time: re-check."
 
 ## Token Impact
-estimated-tokens: 4916
+estimated-tokens: 5798
 baseline-without-skill: 1800

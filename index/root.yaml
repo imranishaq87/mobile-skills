@@ -52,7 +52,7 @@ categories:
       - "mobile-delivery"
     status: "implemented"
     evidence_level: "inspected"
-    estimated_tokens: 4916
+    estimated_tokens: 5798
 
   - id: "ui-ux"
     name: "UI/UX Engineering"
@@ -91,7 +91,7 @@ categories:
       - "design-systems"
     status: "implemented"
     evidence_level: "inspected"
-    estimated_tokens: 3604
+    estimated_tokens: 3893
 
   - id: "kotlin-basics"
     name: "Kotlin Basics for Mobile"
@@ -192,7 +192,7 @@ categories:
       - "mobile-delivery"
     status: "implemented"
     evidence_level: "inspected"
-    estimated_tokens: 5330
+    estimated_tokens: 6226
 
   - id: "swift-basics"
     name: "Swift Basics for Mobile"
@@ -252,7 +252,7 @@ categories:
       - "mobile-delivery"
     status: "implemented"
     evidence_level: "inspected"
-    estimated_tokens: 4573
+    estimated_tokens: 4816
 
   - id: "performance"
     name: "Performance Profiling Basics"
@@ -313,7 +313,7 @@ categories:
       - "ui-ux"
     status: "implemented"
     evidence_level: "inspected"
-    estimated_tokens: 3968
+    estimated_tokens: 4540
 
   - id: "design-systems"
     name: "Design Systems for Mobile"
@@ -382,7 +382,7 @@ categories:
       - "mobile-architecture"
     status: "implemented"
     evidence_level: "inspected"
-    estimated_tokens: 5433
+    estimated_tokens: 6419
 
 # Planned future categories (not yet implemented)
 # Note (2026-12-22): architecture and ci-cd are now implemented as `mobile-architecture` and `mobile-delivery`; qa-testing and data-persistence stay covered inside existing skills (fundamentals sections 3-4; android-fundamentals section 4; ios-fundamentals section 4). Keep them as separate categories only if a skill outgrows its size budget.
