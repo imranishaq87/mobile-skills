@@ -162,6 +162,11 @@ def _classify_signal(signal_term):
         'share code', 'shared code', 'shared module', 'code between android and ios',
         'offline sync', 'conflict resolution', 'gradle build', 'upload key', 'release build',
         'google play', 'internal testing', 'flaky', 'battery',
+        # phrasing variants of the same activities: qualified shared code, colour/spacing tokens,
+        # launch-time complaints, and Android version codes / build numbers
+        'shared kotlin', 'share kotlin', 'color token', 'colour token', 'spacing token',
+        'launch time', 'cold start', 'slow launch', 'slow startup', 'seconds to launch', 'slow to launch',
+        'version code', 'versioncode', 'build number',
     }
     platform_keywords = {
         'android', 'ios', 'swift', 'kotlin',
@@ -250,6 +255,10 @@ def _signal_present(signal, normalized_task):
 # this distribution, or quarantined), so these queries must not be routed to an unrelated skill by an incidental word. Only unambiguous security terms
 # are listed. Words that are also ordinary engineering plumbing ("authentication interceptor", "OAuth
 # login screen") are deliberately NOT listed, so those tasks still route by their engineering words.
+# Boundary: the guard cannot tell "encrypt the shared Kotlin database" (security task in a named engineering context) from
+# "fix the SSL handshake failure in the Gradle build" (build fault); both are routed as mixed, to the skill for the
+# engineering context. That skill gives structure, never security guidance. Telling the two apart needs sentence
+# parsing, which a keyword router does not do.
 # A request with these words that also matches engineering signals (see _has_engineering_evidence), for example
 # "fix SSL handshake failure in CI Gradle build", is a mixed request and is routed normally.
 _SECURITY_RE = re.compile(
@@ -261,16 +270,27 @@ def _security_intent(task_description):
     return _SECURITY_RE.search(_normalise(task_description)) is not None
 
 
-def _has_engineering_evidence(skill_scores):
+def _security_term_count(task_description):
+    """Number of distinct security terms in the task ("secrets" and "keychain" count as two)."""
+    return len({m.group(0) for m in _SECURITY_RE.finditer(_normalise(task_description))})
+
+
+def _has_engineering_evidence(skill_scores, security_terms=0):
     """True when the matched signals show an engineering task alongside the security words.
 
     Strong evidence is a matched activity signal (weight 2, for example "gradle build", "signing", "compose")
     or at least two distinct matched signals that are neither activity nor a bare platform word. A bare platform
     word alone ("ios", "android") is not evidence, so "store API keys in the iOS keychain" stays a pure
-    security request.
+    security request. The summed weight of the distinct matched signals must also exceed the number of
+    distinct security terms, so security-dominant wording is not unlocked by one incidental signal.
     """
     weights = _get_signal_weights()
     seen = {sig for v in skill_scores.values() for sig in v['matched_signals']}
+    # Security-dominant guard: the engineering signals must outweigh the security wording, otherwise one
+    # incidental engineering word ("spacing token", "compose") would unlock a request that is about security
+    # ("store the spacing token secrets in keychain": 2 security terms, one activity signal worth 2).
+    if sum(weights.get(sig.lower(), 1) for sig in seen) <= security_terms:
+        return False
     if any(weights.get(sig.lower(), 1) >= 2 for sig in seen):
         return True
     return sum(1 for sig in seen if _classify_signal(sig) == 'generic') >= 2
@@ -422,7 +442,7 @@ def discover_skills(task_description, metadata_path=None, top_n=3):
     skill_scores = match_signals(task_description, signals_to_skills)
     security_task = _security_intent(task_description) and not security_usable
     if security_task:
-        if _has_engineering_evidence(skill_scores):
+        if _has_engineering_evidence(skill_scores, _security_term_count(task_description)):
             security_task = False        # mixed engineering/security request: route by its engineering signals
         else:
             skill_scores = {}            # pure security request: no skill

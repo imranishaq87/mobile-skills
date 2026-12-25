@@ -181,6 +181,8 @@ skills:
       - "share networking"
       - "share business logic"
       - "code between android and ios"
+      - "shared kotlin"
+      - "share kotlin"
     cross_references:
       - "kotlin-basics"
       - "android-fundamentals"
@@ -318,14 +320,14 @@ skills:
     description: "Measure-first mobile performance: startup, jank, hangs, memory, battery, network; Macrobenchmark and Baseline Profiles, Instruments and MetricKit, Compose and SwiftUI rendering, KMP boundary costs, regression guards"
     skill_path: "skills/performance/SKILL.md"
     license: "Apache-2.0"
-    version: "2.0.0"
+    version: "2.1.0"
     author: "Mobile-Skills Project"
     provider: "Mobile-Skills"
     agent_version: "1.0"
     passes_linter: true
     compile_test: false
     reviewed_by: "Mobile-Skills Project"
-    estimated_tokens: 3404
+    estimated_tokens: 6504
     baseline_without_skill: 2100
     discovery_signals:
       - "performance"
@@ -343,6 +345,12 @@ skills:
       - "hangs"
       - "battery"
       - "energy"
+      - "launch time"
+      - "cold start"
+      - "slow launch"
+      - "slow startup"
+      - "seconds to launch"
+      - "slow to launch"
     cross_references:
       - "fundamentals"
       - "android-fundamentals"
@@ -419,6 +427,9 @@ skills:
       - "color scheme"
       - "palette"
       - "component library"
+      - "color token"
+      - "colour token"
+      - "spacing token"
     cross_references:
       - "ui-ux"
       - "android-fundamentals"
@@ -469,6 +480,7 @@ skills:
       - "upload key"
       - "release build"
       - "version code"
+      - "build number"
     cross_references:
       - "fundamentals"
       - "android-fundamentals"
