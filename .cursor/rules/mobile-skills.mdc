@@ -17,3 +17,5 @@ To route automatically run `python3 scripts/topic_router.py "<task in one senten
 - `skills/mobile-architecture/SKILL.md`: App structure decisions for Android, native iOS and Kotlin Multiplatform
 - `skills/design-systems/SKILL.md`: Design tokens, theming, typography and component APIs
 - `skills/mobile-delivery/SKILL.md`: Build, sign, shrink and ship mobile apps
+- `skills/ui-pro-max/SKILL.md`: Polish pass for mobile screens beyond baseline UI/UX
+- `skills/reverse-engineering/SKILL.md`: Understand unfamiliar or inherited mobile apps you own or are authorised to analyse

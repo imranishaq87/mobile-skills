@@ -25,3 +25,5 @@ design systems, performance, build and release). Canonical files: `skills/<id>/S
 | `mobile-architecture` | App structure decisions for Android, native iOS and Kotlin Multiplatform |
 | `design-systems` | Design tokens, theming, typography and component APIs |
 | `mobile-delivery` | Build, sign, shrink and ship mobile apps |
+| `ui-pro-max` | Polish pass for mobile screens beyond baseline UI/UX |
+| `reverse-engineering` | Understand unfamiliar or inherited mobile apps you own or are authorised to analyse |
