@@ -327,7 +327,7 @@ skills:
     passes_linter: true
     compile_test: false
     reviewed_by: "Mobile-Skills Project"
-    estimated_tokens: 6419
+    estimated_tokens: 6504
     baseline_without_skill: 2100
     discovery_signals:
       - "performance"
